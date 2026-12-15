@@ -75,8 +75,26 @@ const clientDist = path.join(__dirname, "public");
 const clientDistAlt = path.join(__dirname, "..", "client", "dist");
 const staticDir = fs.existsSync(clientDist) ? clientDist : fs.existsSync(clientDistAlt) ? clientDistAlt : null;
 if (staticDir) {
-  app.use(express.static(staticDir));
+  // The HTML entry point must never be cached, otherwise a browser can keep an
+  // old index.html that points at hashed assets which no longer exist and the
+  // page renders blank. Hashed assets under /assets are safe to cache forever.
+  app.use(
+    express.static(staticDir, {
+      setHeaders(res, filePath) {
+        if (filePath.endsWith("index.html")) {
+          res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+          return;
+        }
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          return;
+        }
+        res.setHeader("Cache-Control", "public, max-age=3600");
+      },
+    })
+  );
   app.get(/^\/(?!api\/).*/, (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.sendFile(path.join(staticDir, "index.html"));
   });
 }
