@@ -213,16 +213,16 @@ async function run() {
   });
 
   const driverSpecs = [
-    ["كريم فتحي", "الجيزة", ["الدقي", "المهندسين", "6 أكتوبر"]],
-    ["محمود عادل", "القاهرة", ["مدينة نصر", "المعادي", "مصر الجديدة"]],
-    ["سيد إبراهيم", "الاسكندرية", ["سموحة", "المنتزه", "العجمي"]],
-    ["ياسر عبد الحميد", "الشرقية", ["الزقازيق", "بلبيس"]],
+    ["كريم فتحي", "karim", "الجيزة", ["الدقي", "المهندسين", "6 أكتوبر"]],
+    ["محمود عادل", "mahmoud", "القاهرة", ["مدينة نصر", "المعادي", "مصر الجديدة"]],
+    ["سيد إبراهيم", "sayed", "الاسكندرية", ["سموحة", "المنتزه", "العجمي"]],
+    ["ياسر عبد الحميد", "yasser", "الشرقية", ["الزقازيق", "بلبيس"]],
   ];
   const drivers = [];
-  for (const [name, govName, cities] of driverSpecs) {
+  for (const [name, mail, govName, cities] of driverSpecs) {
     drivers.push(await User.create({
       userType: "courier", fullName: name,
-      email: `${name.split(" ")[0]}@wassaley.com`.replace(/\s/g, ""),
+      email: `${mail}@wassaley.com`,
       password: DEMO_PASSWORD, phone: phone(),
       address: "عنوان المندوب", governorate: govName, city: cities[0],
       assignedCities: cities.map((c) => ({ governorate: govName, city: c })),
