@@ -186,7 +186,7 @@ async function run() {
 
   // --- staff accounts ---------------------------------------------------
   const admin = await User.create({
-    userType: "admin", fullName: "أحمد مجدي", email: "admin@wassaley.com",
+    userType: "admin", fullName: "أحمد مجدي", email: "ahmedmagdee04@gmail.com",
     password: DEMO_PASSWORD, phone: phone(),
     address: "12 شارع الجمهورية", governorate: "القاهرة", city: "مدينة نصر",
   });
