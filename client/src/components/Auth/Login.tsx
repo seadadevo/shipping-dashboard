@@ -98,7 +98,7 @@ const Login: React.FC = () => {
 						</div>
 
 						<p className="text-xs text-white/50">
-							© 2026 Flash Line — نظام إدارة الشحن
+							Flash Line — نظام إدارة الشحن والتوصيل
 						</p>
 					</div>
 				</aside>
