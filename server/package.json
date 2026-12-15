@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "migrate:shipping": "node scripts/updateShippingTypes.js",
     "seed:demo": "node scripts/seedDemo.js",
-    "check:shipping": "node scripts/checkShippingTypes.js"
+    "check:shipping": "node scripts/checkShippingTypes.js",
+    "build": "cd ../client && npm install --legacy-peer-deps --no-audit --no-fund && npm run build && cd ../server && rm -rf public && cp -r ../client/dist public"
   },
   "keywords": [],
   "author": "",
