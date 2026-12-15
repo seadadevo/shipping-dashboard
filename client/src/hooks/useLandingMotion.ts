@@ -24,8 +24,28 @@ export function useScrollReveal() {
       { rootMargin: "0px 0px -10% 0px", threshold: 0.12 }
     );
 
+    // Reveal whatever is already on screen at load, so a tall first
+    // viewport never shows an empty section before the first scroll.
+    const revealVisible = () => {
+      const limit = window.innerHeight * 0.92;
+      nodes.forEach((node) => {
+        if (node.classList.contains("is-revealed")) return;
+        const rect = node.getBoundingClientRect();
+        if (rect.top < limit && rect.bottom > 0) {
+          node.classList.add("is-revealed");
+          observer.unobserve(node);
+        }
+      });
+    };
+
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    revealVisible();
+    window.addEventListener("resize", revealVisible);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", revealVisible);
+    };
   }, []);
 }
 
