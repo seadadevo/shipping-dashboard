@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="preload"
+      href="/fonts/plex-ar-arabic-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/plex-ar-arabic-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta
+      name="description"
+      content="Flash Line - نظام إدارة الشحن والتوصيل: تتبع الطلبات، إدارة المناديب، والتسليم في كل المحافظات."
+    />
+    <title>Flash Line - نظام إدارة الشحن</title>
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <style>
+      html, body { margin: 0; background: #F7F8FA; }
+      #fl-boot {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 16px;
+        font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+        color: #0B1F3A; background: #F7F8FA; text-align: center; padding: 24px;
+      }
+      #fl-boot img { width: 56px; height: auto; }
+      #fl-boot .fl-spinner {
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 3px solid #E5E7EB; border-top-color: #2563EB;
+        animation: fl-spin 0.8s linear infinite;
+      }
+      #fl-boot p { margin: 0; font-size: 14px; color: #64748B; }
+      #fl-boot .fl-error-title { font-size: 18px; font-weight: 700; color: #0B1F3A; }
+      #fl-boot button {
+        margin-top: 4px; height: 40px; padding: 0 20px; border: 0; cursor: pointer;
+        border-radius: 8px; background: #2563EB; color: #fff; font-size: 14px;
+        font-family: inherit;
+      }
+      @keyframes fl-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        #fl-boot .fl-spinner { animation: none; }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-B3Ovggzn.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D-MgiBcP.css">
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Visible while the app boots. Removed by main.tsx once React mounts,
+         and replaced with a real message if the app cannot start. -->
+    <div id="fl-boot" role="status" aria-live="polite">
+      <img src="/light-logo.png" alt="Flash Line" />
+      <div class="fl-spinner" aria-hidden="true"></div>
+      <p>جاري تحميل النظام…</p>
+    </div>
+
+    <script>
+      (function () {
+        var boot = document.getElementById("fl-boot");
+        var failed = false;
+
+        function showError() {
+          if (failed || !boot || window.__flMounted) return;
+          failed = true;
+          boot.innerHTML =
+            '<img src="/light-logo.png" alt="Flash Line" />' +
+            '<div class="fl-error-title">تعذر تحميل الصفحة</div>' +
+            '<p>غالبًا الصفحة محفوظة في المتصفح من نسخة قديمة. اضغط الزر لإعادة التحميل.</p>' +
+            '<button type="button" id="fl-reload">إعادة التحميل</button>';
+          var btn = document.getElementById("fl-reload");
+          if (btn) btn.addEventListener("click", function () { location.reload(); });
+        }
+
+        // A cached index.html can point at asset files that no longer exist.
+        // Reload once with a cache-busting query so the browser fetches fresh HTML.
+        function recoverOnce() {
+          try {
+            if (sessionStorage.getItem("fl-recovered") === "1") return false;
+            sessionStorage.setItem("fl-recovered", "1");
+            var url = new URL(location.href);
+            url.searchParams.set("v", String(Date.now()));
+            location.replace(url.toString());
+            return true;
+          } catch (err) {
+            return false;
+          }
+        }
+
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event && event.target;
+            if (target && target.tagName === "SCRIPT") {
+              if (!recoverOnce()) showError();
+            }
+          },
+          true
+        );
+
+        window.addEventListener("unhandledrejection", function () {
+          if (!window.__flMounted) showError();
+        });
+
+        setTimeout(function () {
+          if (!window.__flMounted) {
+            if (!recoverOnce()) showError();
+          }
+        }, 15000);
+      })();
+    </script>
+
+  </body>
+</html>
