@@ -1,3 +1,153 @@
 @import "tailwindcss";
 
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
+  body {
+    font-family: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  /* numbers, codes and Latin text use Inter with tabular figures */
+  .num,
+  .tabular-nums,
+  input[type="number"],
+  td .num {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::selection {
+    background: #DBEAFE;
+    color: #0B1F3A;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion: landing page + shared reveal utilities
+   Transform/opacity only. All motion is disabled under
+   prefers-reduced-motion.
+---------------------------------------------------------------- */
+@keyframes fl-fade-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fl-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fl-draw {
+  from { stroke-dashoffset: var(--fl-path-length, 1200); }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes fl-pulse-ring {
+  0%   { transform: scale(0.9); opacity: 0.5; }
+  70%  { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes fl-slow-zoom {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.09); }
+}
+
+@layer utilities {
+  .fl-enter {
+    animation: fl-fade-up 720ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  .fl-fade {
+    animation: fl-fade-in 900ms ease-out both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  .fl-slow-zoom {
+    animation: fl-slow-zoom 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .fl-route-line {
+    stroke-dasharray: var(--fl-path-length, 1200);
+    stroke-dashoffset: var(--fl-path-length, 1200);
+    animation: fl-draw 2200ms cubic-bezier(0.4, 0, 0.2, 1) 400ms forwards;
+  }
+
+  .fl-pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fl-pulse-ring 2600ms ease-out infinite;
+  }
+
+  /* scroll reveal: hidden until observed, then fades up once */
+  [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 600ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  .fl-lift {
+    transition:
+      transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .fl-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-enter,
+  .fl-fade,
+  .fl-slow-zoom,
+  .fl-route-line,
+  .fl-pulse-ring {
+    animation: none !important;
+  }
+
+  .fl-route-line {
+    stroke-dashoffset: 0;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .fl-lift,
+  .fl-lift:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
