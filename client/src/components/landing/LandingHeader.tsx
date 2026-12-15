@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Menu, X, ArrowLeft } from "lucide-react";
 import { useScrolled } from "../../hooks/useLandingMotion";
+import { useTheme } from "../ui/theme-provider";
 
 const NAV = [
 	{ label: "المزايا", href: "#features" },
@@ -11,6 +12,7 @@ const NAV = [
 
 const LandingHeader: React.FC = () => {
 	const scrolled = useScrolled(8);
+	const { theme } = useTheme();
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -21,8 +23,12 @@ const LandingHeader: React.FC = () => {
 		>
 			<div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-4 px-6 lg:px-8">
 				<a href="/" className="flex items-center gap-2.5" aria-label="Flash Line">
-					<img src="/light-logo.png" alt="Flash Line" className="h-8 w-auto" />
-					<span className="text-[17px] font-bold text-navy">Flash Line</span>
+					<img
+						src={theme === "dark" ? "/dark-logo.png" : "/light-logo.png"}
+						alt="Flash Line"
+						className="h-8 w-auto"
+					/>
+					<span className="text-[17px] font-bold text-foreground">Flash Line</span>
 				</a>
 
 				<nav className="mr-8 hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">

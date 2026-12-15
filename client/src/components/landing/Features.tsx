@@ -38,7 +38,7 @@ const Features: React.FC = () => (
 	<section id="features" className="border-y border-border bg-surface py-16 lg:py-20">
 		<div className="mx-auto w-full max-w-[1200px] px-6 lg:px-8">
 			<div className="max-w-2xl" data-reveal>
-				<h2 className="text-[18px] font-semibold text-navy md:text-[22px]">
+				<h2 className="text-[18px] font-semibold text-foreground md:text-[22px]">
 					كل ما تحتاجه لإدارة الشحن في مكان واحد
 				</h2>
 				<p className="mt-3 text-sm leading-relaxed text-muted-foreground">
