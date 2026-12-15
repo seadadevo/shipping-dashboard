@@ -43,6 +43,8 @@ interface SpeechRecognitionErrorEvent {
   error: string;
 }
 
+import { API_BASE } from "../../lib/api";
+
 const API_URL = `${API_BASE}/api/ai`;
 
 const SUGGESTIONS = [
