@@ -15,7 +15,9 @@ import {
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
-// ── Demo user data (no backend needed) ──────────────────────────────────────
+// ── Demo accounts (seeded on the server, real logins) ───────────────────────
+const DEMO_PASSWORD = "Demo@2026";
+
 const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; token: string }[] = [
   {
     role: 'admin',
@@ -26,7 +28,7 @@ const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; to
       _id: 'demo-admin-001',
       userType: 'admin',
       fullName: 'Ahmed Admin',
-      email: 'admin@demo.com',
+      email: 'admin@wassaley.com',
       phone: '01000000001',
       username: 'admin_demo',
     },
@@ -40,7 +42,7 @@ const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; to
       _id: 'demo-employee-001',
       userType: 'employee',
       fullName: 'Sara Employee',
-      email: 'employee@demo.com',
+      email: 'employee@wassaley.com',
       phone: '01000000002',
       username: 'employee_demo',
     },
@@ -54,7 +56,7 @@ const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; to
       _id: 'demo-merchant-001',
       userType: 'merchant',
       fullName: 'Mohamed Merchant',
-      email: 'merchant@demo.com',
+      email: 'merchant@wassaley.com',
       phone: '01000000003',
       username: 'merchant_demo',
       storeName: 'Demo Store',
@@ -69,7 +71,7 @@ const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; to
       _id: 'demo-courier-001',
       userType: 'courier',
       fullName: 'Omar Courier',
-      email: 'courier@demo.com',
+      email: 'karim@wassaley.com',
       phone: '01000000004',
       username: 'courier_demo',
       isAvailable: true,
@@ -120,9 +122,22 @@ const Login: React.FC = () => {
 		}
 	};
 
-	const handleDemoLogin = (demo: typeof DEMO_USERS[number]) => {
-		login(demo.user, demo.token);
-		toast.success(`مرحباً ${demo.user.fullName}! تم تسجيل الدخول كـ ${demo.label} (Demo)`);
+	// The quick role buttons sign in against the API with the seeded demo
+	// accounts, so every page behind them gets a real session and real data.
+	const handleDemoLogin = async (demo: typeof DEMO_USERS[number]) => {
+		try {
+			const response = await api.post<LoginResponse>("/api/v1/auth/login", {
+				email: demo.user.email,
+				password: DEMO_PASSWORD,
+			});
+			const { user } = response.data.data;
+			const { token } = response.data;
+			login(user, token);
+			toast.success(`مرحباً ${user.fullName}! تم تسجيل الدخول كـ ${demo.label}`);
+		} catch (err) {
+			console.error(err);
+			toast.error("تعذر تسجيل الدخول التجريبي، جرّب البريد وكلمة المرور.");
+		}
 	};
 
 	const { theme } = useTheme();
