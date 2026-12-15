@@ -1,7 +1,13 @@
 import axios from "axios";
 
+// API base URL: VITE_API_URL when the API lives on another origin,
+// otherwise same-origin in production builds and localhost in dev.
+export const API_BASE =
+  (import.meta.env.VITE_API_URL as string | undefined) ??
+  (import.meta.env.PROD ? "" : "http://localhost:5000");
+
 const api = axios.create({
-  baseURL: "http://localhost:5000",
+  baseURL: API_BASE,
 });
 
 api.interceptors.request.use(
