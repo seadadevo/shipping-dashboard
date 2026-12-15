@@ -446,7 +446,7 @@ export function OrderManagement() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm">إجمالي الطلبات</CardTitle>
