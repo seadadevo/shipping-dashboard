@@ -151,3 +151,13 @@
     transition: none !important;
   }
 }
+
+/* Numbers inside cards and tables read in Inter with tabular figures so
+   digits never shift width as values change. */
+[data-slot="card"] .text-2xl,
+[data-slot="card"] .text-3xl,
+[data-slot="card"] .text-4xl {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
