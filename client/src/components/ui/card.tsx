@@ -10,7 +10,7 @@ const Card = React.forwardRef<
     ref={ref}
     data-slot="card"
     className={cn(
-      "bg-surface text-card-foreground flex flex-col gap-6 rounded-[12px] border border-border shadow-[var(--shadow-card)]",
+      "bg-surface text-card-foreground flex flex-col gap-3 rounded-[12px] border border-border shadow-[var(--shadow-card)]",
       className,
     )}
     {...props}
@@ -26,7 +26,7 @@ const CardHeader = React.forwardRef<
     ref={ref}
     data-slot="card-header"
     className={cn(
-      "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 pt-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+      "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1 px-5 pt-5 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
       className,
     )}
     {...props}
@@ -83,7 +83,7 @@ const CardContent = React.forwardRef<
   <div
     ref={ref}
     data-slot="card-content"
-    className={cn("px-6 [&:last-child]:pb-6", className)}
+    className={cn("px-5 [&:last-child]:pb-5", className)}
     {...props}
   />
 ));
