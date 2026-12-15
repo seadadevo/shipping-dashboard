@@ -26,7 +26,7 @@ const Pricing: React.FC = () => (
 	<section id="pricing" className="bg-page py-16 lg:py-20">
 		<div className="mx-auto w-full max-w-[1200px] px-6 lg:px-8">
 			<div className="max-w-2xl" data-reveal>
-				<h2 className="text-[18px] font-semibold text-navy md:text-[22px]">
+				<h2 className="text-[18px] font-semibold text-foreground md:text-[22px]">
 					باقات تناسب حجم شغلك
 				</h2>
 				<p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -54,7 +54,7 @@ const Pricing: React.FC = () => (
 						<h3 className="text-[16px] font-semibold text-foreground">{plan.name}</h3>
 						<p className="mt-1 text-[13px] text-muted-foreground">{plan.for}</p>
 
-						<p className="num mt-5 text-[20px] font-bold text-navy">عرض سعر مخصص</p>
+						<p className="num mt-5 text-[20px] font-bold text-foreground">عرض سعر مخصص</p>
 
 						<ul className="mt-5 flex-1 space-y-2.5">
 							{plan.features.map((feature) => (

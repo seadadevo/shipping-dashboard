@@ -9,7 +9,7 @@ const Counter: React.FC<{ value: number; suffix?: string; label: string }> = ({
 	const { ref, display } = useCountUp(value);
 	return (
 		<div className="text-center">
-			<p className="num text-[28px] font-bold leading-none text-navy md:text-[34px]">
+			<p className="num text-[28px] font-bold leading-none text-foreground md:text-[34px]">
 				<span ref={ref} className="inline-block min-w-[2ch]">{display}</span>
 				{suffix}
 			</p>
@@ -26,7 +26,7 @@ const Stats: React.FC = () => (
 				<Counter value={6} label="محافظات" />
 				<Counter value={4} label="أنواع شحن" />
 				<div className="text-center">
-					<p className="num text-[28px] font-bold leading-none text-navy md:text-[34px]" dir="ltr">
+					<p className="num text-[28px] font-bold leading-none text-foreground md:text-[34px]" dir="ltr">
 						24/7
 					</p>
 					<p className="mt-2 text-[13px] text-muted-foreground">متابعة للشحنات</p>

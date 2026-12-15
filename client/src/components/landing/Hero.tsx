@@ -14,7 +14,7 @@ const Hero: React.FC = () => (
 				</span>
 
 				<h1
-					className="fl-enter mt-5 text-[28px] font-bold leading-[1.25] text-navy md:text-[40px]"
+					className="fl-enter mt-5 text-[28px] font-bold leading-[1.25] text-foreground md:text-[40px]"
 					style={{ "--enter-delay": "80ms" } as React.CSSProperties}
 				>
 					شحن منظّم من أول طلب
@@ -122,7 +122,7 @@ const Hero: React.FC = () => (
 					].map(({ Icon, label }, index) => (
 						<div key={label} className="flex flex-1 items-center gap-2">
 							<span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-muted">
-								<Icon className="h-4 w-4 text-navy" />
+								<Icon className="h-4 w-4 text-foreground" />
 							</span>
 							<span className="text-[13px] font-medium text-foreground">{label}</span>
 							{index < 2 && <span className="mr-auto h-px flex-1 bg-border" />}

@@ -13,7 +13,7 @@ const Landing: React.FC = () => {
 	useScrollReveal();
 
 	return (
-		<div dir="rtl" className="min-h-screen bg-page">
+		<div id="top" dir="rtl" className="min-h-screen bg-page">
 			<LandingHeader />
 			<main>
 				<Hero />

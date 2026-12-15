@@ -1,5 +1,5 @@
 import React from "react";
-import { Facebook, Instagram, Linkedin, Mail, Phone, Moon, Sun } from "lucide-react";
+import { Mail, Moon, Phone, Sun } from "lucide-react";
 import { useTheme } from "../ui/theme-provider";
 
 export const CONTACT = {
@@ -8,41 +8,23 @@ export const CONTACT = {
 	email: "ahmedmagdee04@gmail.com",
 };
 
+// Only real destinations: in-page sections that exist and the login page.
 const COLUMNS = [
 	{
-		title: "المنتج",
+		title: "النظام",
 		links: [
 			{ label: "المزايا", href: "#features" },
 			{ label: "كيف يعمل", href: "#how" },
 			{ label: "الأسعار", href: "#pricing" },
-			{ label: "تسجيل الدخول", href: "/login" },
-		],
-	},
-	{
-		title: "الشركات",
-		links: [
 			{ label: "عن Flash Line", href: "#about" },
-			{ label: "الشركاء", href: "#contact" },
-			{ label: "الوظائف", href: "#contact" },
-			{ label: "المدونة", href: "#" },
 		],
 	},
 	{
-		title: "الدعم",
+		title: "الدخول",
 		links: [
+			{ label: "تسجيل الدخول", href: "/login" },
 			{ label: "تواصل معنا", href: "#contact" },
-			{ label: "الأسئلة الشائعة", href: "#how" },
-			{ label: "دليل الاستخدام", href: "#how" },
-			{ label: "حالة النظام", href: "#" },
-		],
-	},
-	{
-		title: "قانوني",
-		links: [
-			{ label: "سياسة الخصوصية", href: "#" },
-			{ label: "شروط الاستخدام", href: "#" },
-			{ label: "سياسة الاسترداد", href: "#" },
-			{ label: "ملفات تعريف الارتباط", href: "#" },
+			{ label: "العودة للأعلى", href: "#top" },
 		],
 	},
 ];
@@ -54,13 +36,13 @@ const LandingFooter: React.FC = () => {
 	return (
 		<footer className="bg-navy text-white">
 			<div className="mx-auto w-full max-w-[1200px] px-6 py-16 lg:px-8">
-				<div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+				<div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(2,1fr)]">
 					<div>
-						<a href="/" className="flex items-center gap-2.5" aria-label="Flash Line">
+						<a href="#top" className="flex items-center gap-2.5" aria-label="Flash Line">
 							<img src="/dark-logo.png" alt="Flash Line" className="h-9 w-auto" />
 							<span className="text-lg font-bold">Flash Line</span>
 						</a>
-						<p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
+						<p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
 							نظام إدارة شحن وتوصيل يجمع الطلبات والمناديب والمناطق ورسوم الشحن في لوحة واحدة
 							واضحة، من استلام الطلب حتى تسليمه للعميل.
 						</p>
@@ -80,23 +62,6 @@ const LandingFooter: React.FC = () => {
 								<Mail className="h-4 w-4 text-white/50" />
 								<span dir="ltr">{CONTACT.email}</span>
 							</a>
-						</div>
-
-						<div className="mt-6 flex items-center gap-2">
-							{[
-								{ Icon: Facebook, label: "فيسبوك" },
-								{ Icon: Instagram, label: "إنستجرام" },
-								{ Icon: Linkedin, label: "لينكدإن" },
-							].map(({ Icon, label }) => (
-								<a
-									key={label}
-									href="#"
-									aria-label={label}
-									className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/15 text-white/70 transition-colors hover:border-white/40 hover:text-white"
-								>
-									<Icon className="h-4 w-4" />
-								</a>
-							))}
 						</div>
 					</div>
 
@@ -121,32 +86,17 @@ const LandingFooter: React.FC = () => {
 
 				<div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
 					<p className="text-xs text-white/50">
-						© <span className="num">2026</span> Flash Line. جميع الحقوق محفوظة.
+						Flash Line — نظام إدارة الشحن والتوصيل · <span className="num">2026</span>
 					</p>
 
-					<div className="flex items-center gap-3">
-						<div className="flex items-center rounded-[8px] border border-white/15 p-0.5 text-xs">
-							<span className="rounded-[6px] bg-white/10 px-2.5 py-1 font-medium text-white">
-								العربية
-							</span>
-							<span
-								aria-disabled="true"
-								title="الإنجليزية غير متاحة بعد"
-								className="cursor-not-allowed px-2.5 py-1 text-white/40"
-							>
-								English
-							</span>
-						</div>
-
-						<button
-							type="button"
-							onClick={() => setTheme(isDark ? "light" : "dark")}
-							aria-label={isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
-							className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/15 text-white/70 transition-colors hover:border-white/40 hover:text-white"
-						>
-							{isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-						</button>
-					</div>
+					<button
+						type="button"
+						onClick={() => setTheme(isDark ? "light" : "dark")}
+						className="flex h-9 items-center gap-2 rounded-[8px] border border-white/15 px-3 text-xs text-white/70 transition-colors hover:border-white/40 hover:text-white"
+					>
+						{isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+						{isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+					</button>
 				</div>
 			</div>
 		</footer>
