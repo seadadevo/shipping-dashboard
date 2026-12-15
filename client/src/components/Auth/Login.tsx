@@ -28,7 +28,7 @@ const DEMO_USERS: { role: UserRole; label: string; color: string; user: User; to
       _id: 'demo-admin-001',
       userType: 'admin',
       fullName: 'Ahmed Admin',
-      email: 'admin@wassaley.com',
+      email: 'ahmedmagdee04@gmail.com',
       phone: '01000000001',
       username: 'admin_demo',
     },
