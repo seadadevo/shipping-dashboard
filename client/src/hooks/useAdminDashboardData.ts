@@ -4,12 +4,13 @@ import type { GetOrdersResponse, Order, User } from "../types";
 
 const ARABIC_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
+// The API stores statuses with these exact (already human-readable) values.
 export const STATUS_META: Record<string, { label: string; color: string }> = {
-	pending: { label: "قيد الانتظار", color: "#64748B" },
-	processing: { label: "قيد المعالجة", color: "#F59E0B" },
-	in_transit: { label: "في الطريق", color: "#2563EB" },
-	delivered: { label: "تم التسليم", color: "#16A34A" },
-	cancelled: { label: "ملغي", color: "#DC2626" },
+	"pending": { label: "قيد الانتظار", color: "#64748B" },
+	"processing": { label: "قيد المعالجة", color: "#F59E0B" },
+	"on the way": { label: "في الطريق", color: "#2563EB" },
+	"delivered": { label: "تم التسليم", color: "#16A34A" },
+	"cancelled": { label: "ملغي", color: "#DC2626" },
 };
 
 export const statusLabel = (status?: string) =>
@@ -177,9 +178,17 @@ export function useAdminDashboardData(): AdminDashboardData {
 			.sort((a, b) => b.count - a.count)
 			.slice(0, 5);
 
+		const userNames = new Map<string, string>();
+		users.forEach((entry) => {
+			if (entry?._id && entry.fullName) userNames.set(entry._id, entry.fullName);
+		});
+
 		const driverTotals = new Map<string, { delivered: number; active: number; total: number }>();
 		orders.forEach((order) => {
-			const name = personName(order.assignedDriver);
+			const assigned = order.assignedDriver;
+			const name =
+				personName(assigned) ??
+				(typeof assigned === "string" ? userNames.get(assigned) ?? null : null);
 			if (!name) return;
 			const current = driverTotals.get(name) ?? { delivered: 0, active: 0, total: 0 };
 			current.total += 1;
