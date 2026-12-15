@@ -1,125 +1,97 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { LogOut, Menu } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeft, LogOut, Menu, User as UserIcon } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
-import { Button } from "../ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import type { HeaderProps, User } from "../../types";
-import { useTheme } from "../ui/theme-provider";
-
-import AiButton from "../ui/AiButton";
+import { pageTitles, roleLabels } from "../../constants/navigation";
+import type { HeaderProps } from "../../types";
 
 interface HeaderWithSidebarProps extends HeaderProps {
-  onToggleSidebar: () => void;
+	onToggleSidebar: () => void;
 }
 
-const Header: React.FC<HeaderWithSidebarProps> = ({
-  user,
-  onLogout,
-  onToggleSidebar,
-}) => {
-  const navigate = useNavigate();
+const initialsOf = (name?: string) => {
+	if (!name) return "م";
+	const parts = name.trim().split(" ");
+	return parts.length > 1 ? parts[0].charAt(0) + parts[1].charAt(0) : name.charAt(0);
+};
 
-  const getRoleName = (role: User["userType"] | undefined): string => {
-    if (!role) return "مستخدم";
-    const roleNames: Record<User["userType"], string> = {
-      admin: "مدير",
-      employee: "موظف",
-      merchant: "تاجر",
-      courier: "سائق",
-    };
-    return roleNames[role];
-  };
+const Header: React.FC<HeaderWithSidebarProps> = ({ user, onLogout, onToggleSidebar }) => {
+	const navigate = useNavigate();
+	const { pathname } = useLocation();
+	const title = pageTitles[pathname] ?? "لوحة التحكم";
 
-  const getInitials = (name: string | undefined): string => {
-    if (!name) return "م";
-    const parts = name.split(" ");
-    if (parts.length > 1) {
-      return parts[0].charAt(0) + parts[1].charAt(0);
-    }
-    return name.charAt(0);
-  };
+	return (
+		<header className="sticky top-0 z-20 border-b border-border bg-surface">
+			<div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+				<button
+					type="button"
+					onClick={onToggleSidebar}
+					aria-label="فتح القائمة"
+					className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-border text-foreground lg:hidden"
+				>
+					<Menu className="h-[18px] w-[18px]" />
+				</button>
 
-  const { theme } = useTheme();
+				<nav aria-label="مسار التنقل" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+					<Link to="/" className="hidden text-muted-foreground transition-colors hover:text-foreground sm:inline">
+						الرئيسية
+					</Link>
+					<ChevronLeft className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" />
+					<span className="truncate font-medium text-foreground">{title}</span>
+				</nav>
 
-  return (
-    <header className="bg-background shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-4 z-20">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center flex-1 max-w-lg">
-          <img
-            src={theme === "dark" ? "/dark-logo.png" : "/light-logo.png"}
-            className="w-20"
-            alt="flash line logo"
-          />
-        </div>
+				<div className="mr-auto flex items-center gap-2">
+					<ThemeToggle />
 
-        <div className="flex items-center space-x-4 space-x-reverse">
-          <AiButton />
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<button
+								type="button"
+								className="flex h-9 items-center gap-2 rounded-[8px] border border-border px-2 transition-colors hover:bg-muted"
+							>
+								<span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
+									{initialsOf(user?.fullName)}
+								</span>
+								<span className="hidden text-right sm:block">
+									<span className="block text-[13px] font-medium leading-tight text-foreground">
+										{user?.fullName || "المستخدم"}
+									</span>
+									<span className="block text-[11px] leading-tight text-muted-foreground">
+										{roleLabels[user?.userType as keyof typeof roleLabels] ?? "مستخدم"}
+									</span>
+								</span>
+							</button>
+						</DropdownMenuTrigger>
 
-          {/* dark mode toggle */}
-          <ThemeToggle />
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex items-center space-x-2 space-x-reverse h-auto py-1 px-2 m-0"
-              >
-                {/* initials circle */}
-                <div className="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">
-                    {getInitials(user?.fullName)}
-                  </span>
-                </div>
-
-                {/* name & role in L-screen */}
-                <div className="text-right hidden sm:flex flex-col">
-                  <p className="text-sm font-medium">
-                    {user?.fullName || "المستخدم"}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {getRoleName(user?.userType)}
-                  </p>
-                </div>
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>حسابي</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate("/account-settings")}>
-                إعدادات الحساب
-              </DropdownMenuItem>
-              <DropdownMenuItem>المساعدة والدعم</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={onLogout}
-                className="text-red-600 focus:text-red-600 focus:bg-red-50"
-              >
-                <LogOut className="h-4 w-4 ml-2" />
-                تسجيل الخروج
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* menu button for small screens */}
-          <button
-            className="lg:hidden p-2 rounded-md hover:bg-muted-foreground"
-            onClick={onToggleSidebar}
-          >
-            <Menu className="w-6 h-6" />
-          </button>
-        </div>
-      </div>
-    </header>
-  );
+						<DropdownMenuContent align="end" className="w-56">
+							<DropdownMenuLabel>حسابي</DropdownMenuLabel>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem onClick={() => navigate("/account-settings")}>
+								<UserIcon className="ml-2 h-4 w-4" />
+								إعدادات الحساب
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={onLogout}
+								className="text-destructive focus:text-destructive"
+							>
+								<LogOut className="ml-2 h-4 w-4" />
+								تسجيل الخروج
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+			</div>
+		</header>
+	);
 };
 
 export default Header;
