@@ -67,12 +67,14 @@ const Login: React.FC = () => {
 				{/* Photo panel - right side in RTL */}
 				<aside className="relative hidden overflow-hidden lg:block">
 					<img
-						src="/images/logistics-truck.webp"
-						alt="شاحنة توصيل تابعة للشركة متوقفة أمام مستودع الشحن"
+						src="/images/warehouse-pallets.webp"
+						alt="مستودع شحن بأرفف تخزين ومنصات بضائع جاهزة للتوزيع"
 						className="absolute inset-0 h-full w-full object-cover"
+						style={{ objectPosition: "60% 55%" }}
 						fetchPriority="high"
 					/>
-					<div className="absolute inset-0 bg-navy/70" />
+					<div className="absolute inset-0 bg-navy/80" />
+					<div className="absolute inset-0 bg-gradient-to-l from-navy/80 via-navy/40 to-transparent" />
 					<div className="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
 						<div className="flex items-center gap-3">
 							<img src="/dark-logo.png" alt="Flash Line" className="h-9 w-auto" />
@@ -83,10 +85,10 @@ const Login: React.FC = () => {
 							<h2 className="text-2xl font-bold leading-snug text-white">
 								شحن منظم من أول طلب لحد باب العميل.
 							</h2>
-							<ul className="mt-6 space-y-4 text-sm text-white/80">
+							<ul className="mt-6 space-y-4 text-sm text-white/85">
 								{HIGHLIGHTS.map(({ icon: Icon, text }) => (
 									<li key={text} className="flex items-start gap-3">
-										<span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white/10">
+										<span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white/15">
 											<Icon className="h-4 w-4 text-white" />
 										</span>
 										<span className="leading-relaxed">{text}</span>
