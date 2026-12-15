@@ -14,3 +14,12 @@ createRoot(document.getElementById("root")!).render(
 		</BrowserRouter>
 	</StrictMode>
 );
+
+// Signal the boot screen in index.html that the app is alive.
+(window as unknown as { __flMounted?: boolean }).__flMounted = true;
+try {
+	window.sessionStorage.removeItem("fl-recovered");
+} catch {
+	/* storage can be blocked; the boot screen is optional */
+}
+document.getElementById("fl-boot")?.remove();
