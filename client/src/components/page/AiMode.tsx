@@ -43,7 +43,7 @@ interface SpeechRecognitionErrorEvent {
   error: string;
 }
 
-const API_URL = "http://localhost:5000/api/ai";
+const API_URL = `${API_BASE}/api/ai`;
 
 const SUGGESTIONS = [
   {

@@ -20,7 +20,8 @@ interface PasswordFields {
     confirmNewPassword: string;
 }
 
-const API_URL = 'http://localhost:5000/api/users'; // العنوان الأساسي
+import { API_BASE } from '../../lib/api';
+const API_URL = `${API_BASE}/api/users`; // العنوان الأساسي
 
 export function AccountSettings() {
     const [profile, setProfile] = useState<UserProfile | null>(null);

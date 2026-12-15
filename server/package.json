@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "migrate:shipping": "node scripts/updateShippingTypes.js",
+    "seed:demo": "node scripts/seedDemo.js",
     "check:shipping": "node scripts/checkShippingTypes.js"
   },
   "keywords": [],
