@@ -466,9 +466,9 @@ export function OrderManagement() {
             <CardTitle className="text-sm">قيد الانتظار</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
+            <div className="text-2xl font-bold text-status-pending">
               {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-status-pending" />
               ) : (
                 orderStats.pending
               )}
@@ -480,9 +480,9 @@ export function OrderManagement() {
             <CardTitle className="text-sm">قيد المعالجة</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-yellow-600">
+            <div className="text-2xl font-bold text-status-processing">
               {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-yellow-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-status-processing" />
               ) : (
                 orderStats.processing
               )}
@@ -494,9 +494,9 @@ export function OrderManagement() {
             <CardTitle className="text-sm">تم التسليم</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-bold text-status-delivered">
               {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-green-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-status-delivered" />
               ) : (
                 orderStats.delivered
               )}
@@ -508,9 +508,9 @@ export function OrderManagement() {
             <CardTitle className="text-sm">ملغي</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-bold text-status-cancelled">
               {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-red-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-status-cancelled" />
               ) : (
                 orderStats.cancelled
               )}
@@ -584,8 +584,8 @@ export function OrderManagement() {
                 ) : error ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-12">
-                      <AlertCircle className="h-8 w-8 text-red-600 mx-auto" />
-                      <p className="text-red-600 mt-2">{error}</p>
+                      <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
+                      <p className="text-destructive mt-2">{error}</p>
                     </TableCell>
                   </TableRow>
                 ) : 
@@ -673,7 +673,7 @@ export function OrderManagement() {
                               );
                             })() && (
                               <DropdownMenuItem
-                                className="text-red-600 focus:text-red-600"
+                                className="text-destructive focus:text-destructive"
                                 onClick={() =>
                                   handleStatusChange(order._id, "Cancelled")
                                 }
@@ -751,7 +751,7 @@ export function OrderManagement() {
                               <>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 focus:text-red-600"
+                                  className="text-destructive focus:text-destructive"
                                   onClick={() => handleDeleteClick(order)}
                                   disabled={isDeleting}
                                 >
@@ -1139,7 +1139,7 @@ export function OrderManagement() {
               لا يمكن التراجع عن هذا الإجراء.
             </DialogDescription>
           </DialogHeader>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="flex justify-end space-x-2 space-x-reverse pt-4">
             <Button
               variant="outline"
