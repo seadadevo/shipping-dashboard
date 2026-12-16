@@ -1,8 +1,3 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-
-const genAI = new GoogleGenerativeAI(process.env.API_KEY || "YOUR_API_KEY");
-const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-
 async function generateAnswer(context, query, res = null, base64Image = null) {
   const prompt = `
     You are a **Strategic Data Analyst & Logistics Consultant** for a Shipping Company.

@@ -5,7 +5,14 @@ const City = require("../../models/City");
 const ShippingType = require("../../models/ShippingType");
 const Governotate = require("../../models/Governotate");
 
-async function fetchDynamicSystemContext(userType, userId) {
+const DRIVER_QUERY_PATTERN =
+  /(سواق|سائق|سواقين|سائقين|مندوب|مناديب|مندوبين|driver|drivers|courier|couriers)/i;
+
+function isDriverQuestion(question) {
+  return DRIVER_QUERY_PATTERN.test(String(question || ""));
+}
+
+async function fetchDynamicSystemContext(userType, userId, question = "") {
   try {
     
     const weightSettings = await WeightSetting.findOne().sort({
@@ -46,17 +53,23 @@ async function fetchDynamicSystemContext(userType, userId) {
       });
       const totalUsers = await User.countDocuments();
 
-      const drivers = await User.find({ userType: "courier" }).select(
-        "fullName phone isAvailable assignedCities"
-      );
-      const driverSummary = drivers
-        .map(
-          (d) =>
-            `- ${d.fullName} (${d.phone}) [${
-              d.isAvailable ? "Available" : "Busy"
-            }]`
-        )
-        .join("\n");
+      // The driver roster (names + phone numbers) is personal data, so it is
+      // only attached when the question is actually about drivers.
+      const wantsDrivers = isDriverQuestion(question);
+      let driverSummary = "";
+      if (wantsDrivers) {
+        const drivers = await User.find({ userType: "courier" }).select(
+          "fullName phone isAvailable assignedCities"
+        );
+        driverSummary = drivers
+          .map(
+            (d) =>
+              `- ${d.fullName} (${d.phone}) [${
+                d.isAvailable ? "Available" : "Busy"
+              }]`
+          )
+          .join("\n");
+      }
 
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -91,6 +104,10 @@ async function fetchDynamicSystemContext(userType, userId) {
         )
         .join("\n");
 
+      const driverSection = driverSummary
+        ? `[DRIVERS]\n        ${driverSummary}\n`
+        : "";
+
       // Fetch Current Admin Info
       const currentUser = await User.findById(userId).select(
         "fullName phone email"
@@ -112,8 +129,7 @@ async function fetchDynamicSystemContext(userType, userId) {
         - Potential (Pending): ${pendingProfit} EGP
         - Total Today: ${deliveredProfit + pendingProfit} EGP
 
-        [DRIVERS]
-        ${driverSummary || "No drivers."}
+        ${driverSection}
 
         [AREAS]
         - Cities: ${cityList || "No active cities found."}
@@ -250,4 +266,4 @@ async function fetchDynamicSystemContext(userType, userId) {
   }
 }
 
-module.exports = { fetchDynamicSystemContext };
+module.exports = { fetchDynamicSystemContext, isDriverQuestion };

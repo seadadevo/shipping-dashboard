@@ -18,12 +18,17 @@ const { generateAnswer } = require("./ai/answer");
 
 const router = express.Router();
 const upload = multer({ dest: "uploads/" });
+const { protect } = require("../middleware/authMiddleware");
+
+// The assistant reads live business data, so every request must carry a valid
+// session: the role and user id come from the token, never from the body.
+router.use(protect);
 router.post("/chat", upload.single("file"), async (req, res) => {
   try {
     const question = req.body.question;
     const file = req.file;
-    const userId = req.body.userId;
-    const userType = req.body.userType;
+    const userId = req.user._id;
+    const userType = req.user.userType;
 
     // Check if we have at least one of them
     if (!question && !file) {
@@ -105,7 +110,10 @@ router.post("/chat", upload.single("file"), async (req, res) => {
         const minLength = isPdf ? 5 : 1; // WAS 50. Lowered to 5 to allow simple test PDFs.
         if (rawText && rawText.trim().length > minLength) {
           try {
-            await processAndStoreDocument(rawText);
+            await processAndStoreDocument(rawText, {
+              owner: String(userId),
+              userType,
+            });
           } catch (ragErr) {
             console.warn(
               "⚠️ RAG Indexing failed (continuing with raw text):",
@@ -176,6 +184,9 @@ router.post("/chat", upload.single("file"), async (req, res) => {
       const result = await collection.query({
         queryEmbeddings: [queryVector],
         nResults: 3,
+        // Only this user's own uploads plus the shared knowledge base may
+        // come back; another user's file must never surface here.
+        where: { owner: { $in: [String(userId), "shared"] } },
       });
 
       let retrievedContext =
@@ -186,7 +197,11 @@ router.post("/chat", upload.single("file"), async (req, res) => {
     
 
       // --- INJECT DYNAMIC SYSTEM DATA ---
-      const systemContext = await fetchDynamicSystemContext(userType, userId);
+      const systemContext = await fetchDynamicSystemContext(
+        userType,
+        userId,
+        question
+      );
 
       retrievedContext = `
       ${systemContext}
