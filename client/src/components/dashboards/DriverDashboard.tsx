@@ -5,6 +5,13 @@ import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -13,24 +20,6 @@ import {
   TableRow,
 } from "../ui/table";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "../ui/dialog";
-import {
-  Package,
-  TrendingUp,
-  CheckCircle,
   Truck,
   Search,
   Eye,
@@ -42,12 +31,10 @@ import { Pagination } from "../ui/pagination";
 import type { Order } from "../../types";
 import { toast } from "sonner";
 
-interface DriverStats {
-  todayDeliveries: number;
-  weekDeliveries: number;
-  totalDelivered: number;
-  pendingDeliveries: number;
-}
+import type { DriverStats } from "./drivers/types";
+import { DriverStatsCards } from "./drivers/DriverStatsCards";
+import { DriverOrderViewDialog } from "./drivers/DriverOrderViewDialog";
+import { DriverStatusUpdateDialog } from "./drivers/DriverStatusUpdateDialog";
 
 export const DriverDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -233,56 +220,7 @@ export const DriverDashboard: React.FC = () => {
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">توصيلات اليوم</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.todayDeliveries}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              توصيلات هذا الأسبوع
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.weekDeliveries}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              إجمالي التوصيلات
-            </CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalDelivered}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              الطلبات النشطة
-            </CardTitle>
-            <Truck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.pendingDeliveries}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              قيد المعالجة والتوصيل
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <DriverStatsCards stats={stats} />
 
       {/* Orders Table */}
       <Card>
@@ -394,244 +332,22 @@ export const DriverDashboard: React.FC = () => {
       </Card>
 
       {/* View Order Details Dialog */}
-      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent
-          className="max-w-2xl max-h-[90vh] overflow-y-auto bg-secondary"
-          dir="rtl"
-        >
-          <DialogHeader>
-            <DialogTitle className="text-right text-blue-600">
-              تفاصيل الطلب #
-              {selectedOrder?.orderNumber || selectedOrder?._id.slice(-6)}
-            </DialogTitle>
-            <DialogDescription className="text-right">
-              عرض كامل تفاصيل الطلب ومعلومات العميل
-            </DialogDescription>
-          </DialogHeader>
-          {selectedOrder && (
-            <div className="space-y-4 text-right">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h4 className="font-medium mb-2">معلومات العميل</h4>
-                  <div className="space-y-2 text-sm">
-                    <div>
-                      <span className="text-muted-foreground">الاسم:</span>{" "}
-                      <span className="font-medium">
-                        {selectedOrder.customerName}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">الهاتف 1:</span>{" "}
-                      <span className="font-medium">
-                        {selectedOrder.customerPhone1}
-                      </span>
-                    </div>
-                    {selectedOrder.customerPhone2 && (
-                      <div>
-                        <span className="text-muted-foreground">الهاتف 2:</span>{" "}
-                        <span className="font-medium">
-                          {selectedOrder.customerPhone2}
-                        </span>
-                      </div>
-                    )}
-                    {selectedOrder.customerEmail && (
-                      <div>
-                        <span className="text-muted-foreground">البريد:</span>{" "}
-                        <span className="font-medium">
-                          {selectedOrder.customerEmail}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-medium mb-2">معلومات التوصيل</h4>
-                  <div className="space-y-2 text-sm">
-                    <div>
-                      <span className="text-muted-foreground">المحافظة:</span>{" "}
-                      <span className="font-medium">
-                        {selectedOrder.governorate}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">المدينة:</span>{" "}
-                      <span className="font-medium">{selectedOrder.city}</span>
-                    </div>
-                    {selectedOrder.village && (
-                      <div>
-                        <span className="text-muted-foreground">القرية:</span>{" "}
-                        <span className="font-medium">
-                          {selectedOrder.village}
-                        </span>
-                      </div>
-                    )}
-                    <div>
-                      <span className="text-muted-foreground">العنوان:</span>{" "}
-                      <span className="font-medium">
-                        {selectedOrder.street}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">الحالة:</span>{" "}
-                      {getStatusBadge(selectedOrder.status)}
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <DriverOrderViewDialog
+        open={isViewDialogOpen}
+        onOpenChange={setIsViewDialogOpen}
+        order={selectedOrder}
+        getStatusBadge={getStatusBadge}
+      />
 
-              <div>
-                <h4 className="font-medium mb-2">معلومات الطلب</h4>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">نوع الطلب:</span>{" "}
-                    <span className="font-medium">
-                      {selectedOrder.orderType}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">نوع الشحن:</span>{" "}
-                    <span className="font-medium">
-                      {selectedOrder.shippingType}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">نوع الدفع:</span>{" "}
-                    <span className="font-medium">
-                      {selectedOrder.paymentType}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">الفرع:</span>{" "}
-                    <span className="font-medium">{selectedOrder.branch}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">التكلفة:</span>{" "}
-                    <span className="font-medium">
-                      {selectedOrder.orderCost} ج.م
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">الوزن الكلي:</span>{" "}
-                    <span className="font-medium">
-                      {selectedOrder.totalWeight} كجم
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {selectedOrder.notes && (
-                <div>
-                  <h4 className="font-medium mb-2">ملاحظات</h4>
-                  <p className="text-sm text-muted-foreground bg-muted p-3 rounded-lg text-right">
-                    {selectedOrder.notes}
-                  </p>
-                </div>
-              )}
-
-              {selectedOrder.products && selectedOrder.products.length > 0 && (
-                <div>
-                  <h4 className="font-medium mb-2">المنتجات</h4>
-                  <div className="border rounded-lg overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead className="text-right">المنتج</TableHead>
-                          <TableHead className="text-right">الكمية</TableHead>
-                          <TableHead className="text-right">الوزن</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {selectedOrder.products.map((product, index) => (
-                          <TableRow key={index}>
-                            <TableCell className="text-right">
-                              {product.productName}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {product.quantity}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {product.weight} كجم
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-          <DialogFooter>
-            <Button onClick={() => setIsViewDialogOpen(false)}>إغلاق</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Update Status Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent
-          className="max-w-2xl max-h-[90vh] overflow-y-auto bg-secondary"
-          dir="rtl"
-        >
-          <DialogHeader>
-            <DialogTitle className="text-right text-blue-600">
-              تحديث حالة التوصيل
-            </DialogTitle>
-            <DialogDescription className="text-right text-primary">
-              اختر الحالة الجديدة للطلب
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div>
-              <p className="text-sm text-muted-foreground mb-2">
-                الطلب: #{selectedOrder?._id.slice(-6)}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                العميل: {selectedOrder?.customerName}
-              </p>
-            </div>
-
-            <Select value={newStatus} onValueChange={setNewStatus} dir="rtl">
-              <SelectTrigger>
-                <SelectValue placeholder="اختر الحالة" />
-              </SelectTrigger>
-              <SelectContent>
-                {selectedOrder?.status === "Processing" && (
-                  <>
-                    <SelectItem value="On the Way">في الطريق</SelectItem>
-                    <SelectItem value="Delivered">تم التسليم</SelectItem>
-                    <SelectItem value="Cancelled">ملغي</SelectItem>
-                  </>
-                )}
-                {selectedOrder?.status === "On the Way" && (
-                  <>
-                    <SelectItem value="Processing">قيد المعالجة</SelectItem>
-                    <SelectItem value="Delivered">تم التسليم</SelectItem>
-                    <SelectItem value="Cancelled">ملغي</SelectItem>
-                  </>
-                )}
-              </SelectContent>
-            </Select>
-
-            <p className="text-xs text-muted-foreground">
-              {selectedOrder?.status === "Processing" &&
-                'يمكنك نقل الطلب إلى "في الطريق"، "تم التسليم" أو "ملغي"'}
-              {selectedOrder?.status === "On the Way" &&
-                'يمكنك إرجاع الطلب إلى "قيد المعالجة"، إتمام "التسليم" أو "إلغاء" الطلب'}
-              {selectedOrder?.status === "Delivered" &&
-                "الطلب تم تسليمه بالفعل"}
-            </p>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              إلغاء
-            </Button>
-            <Button onClick={handleUpdateStatus}>تحديث</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DriverStatusUpdateDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        order={selectedOrder}
+        newStatus={newStatus}
+        onStatusChange={setNewStatus}
+        onSubmit={handleUpdateStatus}
+      />
     </div>
   );
 };
+
