@@ -375,17 +375,15 @@ export const MyDeliveries: React.FC = () => {
         <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">متوسط مدة التوصيل</p>
-                <h3 className="text-2xl font-bold text-primary mt-2">
-                  {formatDeliveryTime(calculateAverageDeliveryTime(deliveries))}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">الوقت المتوقع</p>
-              </div>
+              <p className="text-sm font-medium text-muted-foreground">متوسط مدة التوصيل</p>
               <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
                 <Clock className="h-6 w-6 text-primary" />
               </div>
             </div>
+            <h3 className="num text-xl font-bold text-primary mt-2 leading-tight whitespace-nowrap">
+              {formatDeliveryTime(calculateAverageDeliveryTime(deliveries))}
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1">الوقت المتوقع</p>
           </CardContent>
         </Card>
       </div>

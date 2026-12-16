@@ -379,9 +379,9 @@ export function ShippingTypeManagement() {
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button
-                        className="mr-2"
-                          variant="destructive"
+                          variant="ghost"
                           size="sm"
+                          className="mr-2 text-muted-foreground hover:text-error"
                           onClick={() => openDeleteConfirm(type._id)}
                         >
                           <Trash2 className="h-4 w-4" />
