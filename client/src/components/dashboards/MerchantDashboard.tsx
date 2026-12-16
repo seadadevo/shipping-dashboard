@@ -27,7 +27,6 @@ import api from "../../lib/api"; // (إضافة)
 import type { Order, GetOrdersResponse, ApiError } from "../../types"; // (إضافة)
 import { exportMerchantReport } from "../../lib/exportUtils";
 import { useNavigate } from 'react-router-dom';
-import { useMerchantDashboard } from "./merchant/useMerchantDashboard";
 
 const statusLabels: Record<string, string> = {
   Pending: "قيد الانتظار",
@@ -38,33 +37,140 @@ const statusLabels: Record<string, string> = {
 };
 
 export function MerchantDashboard() {
-  const {
-    allOrders,
-    setAllOrders,
-    loading,
-    setLoading,
-    error,
-    setError,
-    shippingTypes,
-    setShippingTypes,
-    cities,
-    setCities,
-    weightSettings,
-    setWeightSettings,
-    navigate,
-    fetchMyOrders,
-    response,
-    weightData,
-    getTotalOrders,
-    getSuccessRate,
-    delivered,
-    total,
-    getActiveOrders,
-    getTotalSales,
-    statusCounts,
-    getOrderStatusIcon,
-    getOrderStatusColor,
-  } = useMerchantDashboard();
+  const navigate = useNavigate();
+  
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchMyOrders = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.get<GetOrdersResponse>("/api/orders/my-orders");
+      setAllOrders(response.data.data.orders);
+    } catch (err) {
+      const error = err as ApiError;
+      setError(error.response?.data?.message || "فشل في جلب الطلبات.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMyOrders();
+  }, []);
+
+
+      const [shippingTypes, setShippingTypes] = useState<any[]>([]);
+    const [cities, setCities] = useState<any[]>([]);
+    const [weightSettings, setWeightSettings] = useState<any[]>([]);
+
+    useEffect(() => {
+      // جلب أنواع الشحن
+      api.get("/api/shipping-types").then(res => setShippingTypes(res.data.data));
+      // جلب المدن
+      api.get("/api/locations/cities")
+      .then(res => setCities(res.data.data || []))
+      .catch(err => {
+          console.error("خطأ في جلب المدن:", err);
+          setCities([]);
+      });
+      // جلب إعدادات الوزن
+      api.get("/api/weight-settings").then(res => {
+        const weightData = Array.isArray(res.data) ? res.data : [res.data];
+        setWeightSettings(weightData);
+      });
+    }, []);
+
+    
+  // --- (نهاية جلب البيانات) ---
+
+  const getTotalOrders = () => allOrders.length;
+
+  const getSuccessRate = () => {
+    const delivered = allOrders.filter((o) => o.status === "Delivered").length;
+    const total = getTotalOrders();
+    return total > 0 ? Math.round((delivered / total) * 100) : 0;
+  };
+
+  const getActiveOrders = () => {
+    return allOrders.filter((o) =>
+      ["Pending", "Processing", "On the Way"].includes(o.status)
+    ).length;
+  };
+
+  const getTotalSales = () => {
+    return allOrders
+      .filter((o) => o.status === "Delivered")
+      .reduce((total, order) => total + order.orderCost, 0);
+  };
+
+  const statusCounts = {
+    Pending: allOrders.filter((o) => o.status === "Pending").length,
+    Processing: allOrders.filter((o) => o.status === "Processing").length,
+    "On the Way": allOrders.filter((o) => o.status === "On the Way").length,
+    Delivered: allOrders.filter((o) => o.status === "Delivered").length,
+    Cancelled: allOrders.filter((o) => o.status === "Cancelled").length,
+  };
+  
+  const getOrderStatusIcon = (status: string) => {
+    switch (status) {
+      case "Delivered":
+        return <CheckCircle className="h-5 w-5 text-green-600" />;
+      case "On the Way":
+        return <Truck className="h-5 w-5 text-purple-600" />;
+      case "Processing":
+        return <Clock className="h-5 w-5 text-yellow-600" />;
+      case "Pending":
+        return <Package className="h-5 w-5 text-blue-600" />;
+      case "Cancelled":
+        return <XCircle className="h-5 w-5 text-red-600" />;
+      default:
+        return <Package className="h-5 w-5 text-gray-600" />;
+    }
+  };
+
+  const getOrderStatusColor = (status: string) => {
+    switch (status) {
+      case "Delivered":
+        return "bg-green-100 text-green-800";
+      case "On the Way":
+        return "bg-purple-100 text-purple-800";
+      case "Processing":
+        return "bg-yellow-100 text-yellow-800";
+      case "Pending":
+        return "bg-blue-100 text-blue-800";
+      case "Cancelled":
+        return "bg-red-100 text-red-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-12 w-12 text-orange-600 animate-spin" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className="border-red-200 bg-red-50">
+        <CardHeader>
+          <CardTitle className="text-red-800">حدث خطأ</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-red-700">{error}</p>
+          <Button onClick={fetchMyOrders} className="mt-4">
+            إعادة المحاولة
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -76,7 +182,7 @@ export function MerchantDashboard() {
           </p>
         </div>
         <div className="flex space-x-2 space-x-reverse">
-          <Button className="bg-primary hover:bg-primary/90"
+          <Button className="bg-orange-600 hover:bg-orange-700"
           onClick={() => navigate('/create-order')}
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -206,17 +312,17 @@ export function MerchantDashboard() {
         </CardContent>
       </Card>
 
-      <Card className="border-border bg-surface">
+      <Card className="border-orange-200 bg-orange-50">
         <CardHeader>
-          <CardTitle className="text-foreground">إنشاء طلب شحن جديد</CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardTitle className="text-orange-800">إنشاء طلب شحن جديد</CardTitle>
+          <CardDescription className="text-orange-700">
             ابدأ بإنشاء طلب شحن جديد بخطوات بسيطة
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button 
             size="lg" 
-            className="w-full bg-primary hover:bg-primary/90"
+            className="w-full bg-orange-600 hover:bg-orange-700"
             onClick={() => navigate('/create-order')}
           >
             <Plus className="h-5 w-5 mr-2" />
@@ -286,14 +392,17 @@ export function MerchantDashboard() {
   );
 }
 
-const StatusCard = ({ icon: Icon, title, count, iconColor }: any) => (
-  <div className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
-    <div className="flex items-start justify-between gap-2">
-      <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
-      <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] bg-muted ${iconColor}`}>
-        <Icon className="h-4 w-4" />
-      </span>
+const StatusCard = ({ icon: Icon, title, count, color, iconColor }: any) => (
+  <div className="p-4 border rounded-lg hover:shadow-md transition-shadow">
+    <div className="flex items-center justify-between mb-2">
+      <div className={`p-2 rounded-full bg-gray-50`}>
+        <Icon className={`h-5 w-5 ${iconColor}`} />
+      </div>
+      <div className="text-2xl font-bold">{count}</div>
     </div>
-    <p className="num mt-3 text-[24px] font-bold leading-none text-foreground">{count}</p>
+    <h3 className="font-medium text-sm mb-1">{title}</h3>
+    <Badge variant="secondary" className={color}>
+      {count} طلب
+    </Badge>
   </div>
 );
