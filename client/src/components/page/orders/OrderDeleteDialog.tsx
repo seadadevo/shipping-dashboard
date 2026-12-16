@@ -48,7 +48,7 @@ export function OrderDeleteDialog({
               إلغاء
             </Button>
             <Button
-              className="text-[red] ml-1 border-2"
+              className="ml-1"
               variant="destructive"
               onClick={onConfirm}
               disabled={isDeleting}
