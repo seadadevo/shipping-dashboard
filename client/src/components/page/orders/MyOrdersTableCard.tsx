@@ -96,6 +96,7 @@ export function MyOrdersTableCard({
 
           {/* الجدول */}
           <div className="rounded-md border">
+            <div className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -216,6 +217,87 @@ export function MyOrdersTableCard({
                 )}
               </TableBody>
             </Table>
+            </div>
+
+            <div className="space-y-3 md:hidden">
+              {loading ? (
+                <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <p>جاري تحميل طلباتك...</p>
+                </div>
+              ) : error ? (
+                <div className="py-10 text-center">
+                  <AlertCircle className="mx-auto h-8 w-8 text-red-600" />
+                  <p className="mt-2 text-red-600">{error}</p>
+                </div>
+              ) : allOrders.length > 0 ? (
+                allOrders.map((order) => (
+                  <div
+                    key={order._id}
+                    className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground">
+                          {order._id.slice(-8)}
+                        </p>
+                        <p className="mt-1 truncate text-sm text-muted-foreground">
+                          {order.customerName} · {order.customerPhone1}
+                        </p>
+                      </div>
+                      <Badge
+                        className={`${getStatusColor(order.status)} flex w-fit items-center`}
+                      >
+                        {getStatusIcon(order.status)}
+                        <span className="mr-1">
+                          {statusLabels[order.status] || order.status}
+                        </span>
+                      </Badge>
+                    </div>
+
+                    <dl className="mt-3 space-y-2 text-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">الوجهة</dt>
+                        <dd className="text-left text-foreground">
+                          {order.governorate} · {order.city}
+                        </dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">نوع الشحن</dt>
+                        <dd className="text-foreground">{order.shippingType}</dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">التكلفة</dt>
+                        <dd className="font-medium text-foreground">
+                          {order.orderCost.toFixed(2)} جنيه
+                        </dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">تاريخ الإنشاء</dt>
+                        <dd className="text-foreground">
+                          {new Date(order.createdAt).toLocaleDateString("ar-EG")}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full justify-center gap-2"
+                      onClick={() => handleViewOrder(order)}
+                    >
+                      <Eye className="h-4 w-4" />
+                      عرض التفاصيل
+                    </Button>
+                  </div>
+                ))
+              ) : (
+                <div className="py-12 text-center">
+                  <Package className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+                  <p className="text-muted-foreground">لم تقم بإنشاء أي طلبات بعد</p>
+                </div>
+              )}
+            </div>
           </div>
           <div className="mt-4">
             <Pagination

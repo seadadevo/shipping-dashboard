@@ -207,12 +207,12 @@ export const DriverDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">لوحة تحكم السائق</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold sm:text-3xl">لوحة تحكم السائق</h1>
         <Button
           variant="outline"
           onClick={() => navigate("/my-deliveries")}
-          className="gap-2"
+          className="w-full justify-center gap-2 sm:w-auto"
         >
           <History className="h-4 w-4" />
           توصيلاتي المكتملة
@@ -263,6 +263,7 @@ export const DriverDashboard: React.FC = () => {
             </div>
           ) : (
             <>
+              <div className="hidden md:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -314,6 +315,65 @@ export const DriverDashboard: React.FC = () => {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+
+              <div className="space-y-3 md:hidden">
+                {orders.map((order) => (
+                  <div
+                    key={order._id}
+                    className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground">
+                          #{order._id.slice(-6)}
+                        </p>
+                        <p className="mt-1 truncate text-sm text-muted-foreground">
+                          {order.customerName}
+                        </p>
+                      </div>
+                      {getStatusBadge(order.status)}
+                    </div>
+
+                    <dl className="mt-3 space-y-2 text-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">الهاتف</dt>
+                        <dd className="text-foreground">{order.customerPhone1}</dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="shrink-0 text-muted-foreground">العنوان</dt>
+                        <dd className="text-left text-foreground">
+                          {order.governorate} - {order.city}، {order.street}
+                        </dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="text-muted-foreground">نوع الشحن</dt>
+                        <dd className="text-foreground">{order.shippingType}</dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-3 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => openViewDialog(order)}
+                      >
+                        <Eye className="h-4 w-4 mr-1" />
+                        عرض
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => openStatusDialog(order)}
+                      >
+                        <Truck className="h-4 w-4 mr-1" />
+                        تحديث
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
               {totalPages > 1 && (
                 <div className="mt-4">

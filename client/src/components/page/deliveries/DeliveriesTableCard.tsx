@@ -71,7 +71,7 @@ export function DeliveriesTableCard({
             </div>
           ) : (
             <>
-              <div className="rounded-md border">
+              <div className="hidden rounded-md border md:block">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/50">
@@ -144,6 +144,70 @@ export function DeliveriesTableCard({
                     })}
                   </TableBody>
                 </Table>
+              </div>
+
+              <div className="space-y-3 md:hidden">
+                {deliveries.map((order) => {
+                  const deliveredDate = new Date(order.updatedAt);
+                  const hoursDiff = calculateDeliveryTime(order);
+                  const isFast = hoursDiff < 24;
+
+                  return (
+                    <div
+                      key={order._id}
+                      className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground">
+                            #{order.orderNumber}
+                          </p>
+                          <p className="mt-1 truncate text-sm text-muted-foreground">
+                            {order.customerName}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="font-semibold">
+                          {order.orderCost.toFixed(2)} ج.م
+                        </Badge>
+                      </div>
+
+                      <dl className="mt-3 space-y-2 text-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <dt className="text-muted-foreground">المدينة</dt>
+                          <dd className="text-foreground">{order.city}</dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-3">
+                          <dt className="text-muted-foreground">تاريخ التسليم</dt>
+                          <dd className="text-left text-foreground">
+                            {formatDate(deliveredDate, 'dd MMM yyyy')} ·{" "}
+                            {formatDate(deliveredDate, 'hh:mm a')}
+                          </dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-3">
+                          <dt className="text-muted-foreground">مدة التوصيل</dt>
+                          <dd>
+                            <Badge
+                              variant={isFast ? "default" : "secondary"}
+                              className={isFast ? "bg-green-100 text-green-800" : ""}
+                            >
+                              {formatDeliveryTime(hoursDiff)}
+                            </Badge>
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onViewDetails(order)}
+                        className="mt-3 w-full justify-center gap-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                        عرض
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
 
               {totalPages > 1 && (

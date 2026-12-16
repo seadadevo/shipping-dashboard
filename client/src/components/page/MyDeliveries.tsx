@@ -193,14 +193,18 @@ export const MyDeliveries: React.FC = () => {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[28px] font-bold text-foreground">توصيلاتي المكتملة</h1>
+          <h1 className="text-2xl font-bold text-foreground sm:text-[28px]">توصيلاتي المكتملة</h1>
           <p className="text-muted-foreground mt-1">
             سجل كامل لجميع التوصيلات التي قمت بها
           </p>
         </div>
-        <Button onClick={exportDeliveries} variant="outline" className="gap-2">
+        <Button
+          onClick={exportDeliveries}
+          variant="outline"
+          className="w-full justify-center gap-2 sm:w-auto"
+        >
           <Download className="h-4 w-4" />
           تصدير التقرير
         </Button>
