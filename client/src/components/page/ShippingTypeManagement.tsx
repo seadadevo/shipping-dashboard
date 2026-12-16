@@ -261,14 +261,14 @@ export function ShippingTypeManagement() {
   const formatAdjustment = (amount: number) => {
     if (amount > 0) {
       return (
-        <Badge variant="destructive" className="text-xs text-black">
+        <Badge variant="outline" className="num text-xs text-foreground">
           +{amount.toFixed(2)} جنيه
         </Badge>
       );
     }
     if (amount < 0) {
       return (
-        <Badge variant="default" className="text-xs bg-green-600">
+        <Badge variant="outline" className="num text-xs text-success">
           {amount.toFixed(2)} جنيه
         </Badge>
       );
