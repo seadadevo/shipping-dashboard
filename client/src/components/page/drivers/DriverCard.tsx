@@ -98,8 +98,9 @@ export function DriverCard({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <label className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-            <span className="text-sm text-muted-foreground">متاح للعمل</span>
+            <span className="text-sm text-muted-foreground">التوفر</span>
             <Switch
+              aria-label="تغيير حالة توفر السائق"
               checked={driver.isAvailable || false}
               onCheckedChange={() => onToggleAvailability(driver)}
               className="cursor-pointer"
