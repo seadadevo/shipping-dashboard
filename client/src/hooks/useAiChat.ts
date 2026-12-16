@@ -271,10 +271,14 @@ export const useAiChat = ({
         formData.append("userType", user.userType);
       }
 
+      // The assistant endpoint now requires a signed-in session; send the
+      // token explicitly so it also works when the API is on another origin.
+      const token = localStorage.getItem("token");
       const res = await fetch(`${API_URL}/chat`, {
         method: "POST",
         body: formData, // Automatic multipart/form-data
         signal: controller.signal,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
 
       // STREAMING RESPONSE HANDLER

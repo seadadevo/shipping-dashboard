@@ -71,7 +71,7 @@ const parseCSV = (filePath) => {
   });
 };
 
-async function processAndStoreDocument(rawText) {
+async function processAndStoreDocument(rawText, scope = {}) {
   if (!rawText || rawText.length < 10) {
     console.warn("⚠️ Text too short to process.");
     return;
@@ -102,7 +102,7 @@ async function processAndStoreDocument(rawText) {
     for (let i = 0; i < docs.length; i++) {
       const vector = await getEmbedding(docs[i]);
       embeddings.push({
-        id: `doc-${Date.now()}-${i}`,
+        id: `${scope.owner || "shared"}-${Date.now()}-${i}`,
         text: docs[i],
         embedding: vector,
       });
@@ -117,7 +117,11 @@ async function processAndStoreDocument(rawText) {
       await collection.add({
         ids: embeddings.map((e) => e.id),
         embeddings: embeddings.map((e) => e.embedding),
-        metadatas: embeddings.map((e) => ({ text: e.text })),
+        metadatas: embeddings.map((e) => ({
+          text: e.text,
+          owner: scope.owner || "shared",
+          userType: scope.userType || "shared",
+        })),
       });
       console.log(`Inserted ${embeddings.length} embeddings.`);
     } else {
@@ -142,7 +146,7 @@ async function initDefaultDocument() {
     try {
       console.log("🚀 Initializing default document (Clearing old data)...");
       const rawText = fs.readFileSync(DEFAULT_DOC_PATH, "utf-8");
-      await processAndStoreDocument(rawText);
+      await processAndStoreDocument(rawText, { owner: "shared" });
       console.log("✅ Default document loaded successfully.");
     } catch (error) {
       console.error("❌ Failed to load default document:", error);
