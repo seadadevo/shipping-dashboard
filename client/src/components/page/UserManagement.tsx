@@ -1,54 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
-import { Badge } from "../ui/badge";
-import {
-  Search,
-  Edit,
-  Trash2,
-  MoreHorizontal,
-  UserPlus,
-  Eye,
-  Loader2,
-} from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
-import api from "../../lib/api";
+import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import type { User } from "../../types";
-import { Pagination } from "../ui/pagination";
 import validator from "validator";
+import api from "../../lib/api";
+import type { User } from "../../types";
+import { Button } from "../ui/button";
+import { UserDeleteDialog } from "./users/UserDeleteDialog";
+import { UserEditDialog } from "./users/UserEditDialog";
+import { UsersTableCard } from "./users/UsersTableCard";
+import { UserViewDialog } from "./users/UserViewDialog";
+import { UserStatsCards } from "./users/UserStatsCards";
 
 export function UserManagement() {
   const navigate = useNavigate();
@@ -345,333 +307,64 @@ export function UserManagement() {
         </Button>
       </div>
       {/* إحصائيات سريعة */}
-      <div className="grid gap-4 md:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">
-              إجمالي المستخدمين
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
-              ) : (
-                allUsers.length
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">المديرين</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="num text-2xl font-bold text-foreground">
-              {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-red-600" />
-              ) : (
-                allUsers.filter((user) => user.userType === "admin").length
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">العمال</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="num text-2xl font-bold text-foreground">
-              {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-red-600" />
-              ) : (
-                allUsers.filter((user) => user.userType === "employee").length
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">التجار</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="num text-2xl font-bold text-foreground">
-              {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-              ) : (
-                allUsers.filter((user) => user.userType === "merchant").length
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">
-              مندوبي التوصيل
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="num text-2xl font-bold text-foreground">
-              {statsLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-green-600" />
-              ) : (
-                allUsers.filter((user) => user.userType === "courier").length
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <UserStatsCards allUsers={allUsers} statsLoading={statsLoading} />
       {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle>قائمة المستخدمين</CardTitle>
-          <CardDescription>
-            إدارة جميع المستخدمين المسجلين في النظام
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center space-x-4 space-x-reverse mb-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute right-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="البحث عن مستخدم..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pr-8 text-right"
-              />
-            </div>
+      <UsersTableCard
+        filteredUsers={filteredUsers}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        roleFilter={roleFilter}
+        setRoleFilter={setRoleFilter}
+        getRoleLabel={getRoleLabel}
+        getRoleBadgeVariant={getRoleBadgeVariant}
+        onEdit={(user) => {
+          setSelectedUser(user);
+          setEditModalOpen(true);
+        }}
+        onView={(user) => {
+          setSelectedUser(user);
+          setViewModalOpen(true);
+        }}
+        onDelete={(user) => setUserToDelete(user)}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        itemsPerPage={itemsPerPage}
+        totalItems={totalItems}
+        onPageChange={(p) => {
+          setCurrentPage(p);
+          getUsers(p, itemsPerPage, roleFilter);
+        }}
+        onItemsPerPageChange={(n) => {
+          setItemsPerPage(n);
+          setCurrentPage(1);
+          getUsers(1, n, roleFilter);
+        }}
+      />
 
-            <Select value={roleFilter} onValueChange={setRoleFilter} dir="rtl">
-              <SelectTrigger className="w-48 mr-2">
-                <SelectValue placeholder="تصفية حسب الدور" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">جميع الأدوار</SelectItem>
-                <SelectItem value="admin">مدير</SelectItem>
-                <SelectItem value="employee">موظف</SelectItem>
-                <SelectItem value="merchant">تاجر</SelectItem>
-                <SelectItem value="courier">مندوب توصيل</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      <UserViewDialog
+        open={viewModalOpen}
+        onOpenChange={setViewModalOpen}
+        selectedUser={selectedUser}
+        getRoleLabel={getRoleLabel}
+      />
 
-          {/* Table */}
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-right">الاسم الكامل</TableHead>
-                  <TableHead className="text-right">
-                    البريد الإلكتروني
-                  </TableHead>
-                  <TableHead className="text-right">الدور</TableHead>
-                  <TableHead className="text-right">الهاتف</TableHead>
-                  <TableHead className="text-center">الإجراءات</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user._id}>
-                    <TableCell>{user.fullName}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={getRoleBadgeVariant(user.userType)}>
-                        {getRoleLabel(user.userType)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{user.phone}</TableCell>
-                    <TableCell className="text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-full hover:bg-gray-100 transition-all"
-                          >
-                            <MoreHorizontal className="h-4 w-4 text-gray-600" />
-                          </Button>
-                        </DropdownMenuTrigger>
+      <UserEditDialog
+        open={editModalOpen}
+        onOpenChange={setEditModalOpen}
+        selectedUser={selectedUser}
+        formData={formData}
+        formErrors={formErrors}
+        onChange={handleChange}
+        onSave={updateUser}
+      />
 
-                        <DropdownMenuContent
-                          align="end"
-                          sideOffset={6}
-                          className="w-52 rounded-xl border border-gray-200 bg-background shadow-lg ring-1 ring-gray-100"
-                        >
-                          <DropdownMenuLabel className="text-foreground text-sm font-medium px-3 py-1">
-                            الإجراءات
-                          </DropdownMenuLabel>
-
-                          <DropdownMenuSeparator className="my-1" />
-
-                          {/* ✏️ Edit */}
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedUser(user);
-                              setEditModalOpen(true);
-                            }}
-                            className="flex items-center gap-2 px-3 py-2 text-foreground hover:bg-blue-50 hover:text-blue-600 cursor-pointer rounded-md transition"
-                          >
-                            <Edit className="h-4 w-4 text-blue-500" />
-                            تعديل المستخدم
-                          </DropdownMenuItem>
-
-                          {/* 👁️ View */}
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedUser(user);
-                              setViewModalOpen(true);
-                            }}
-                            className="flex items-center gap-2 px-3 py-2 text-foreground hover:bg-green-50 hover:text-green-600 cursor-pointer rounded-md transition"
-                          >
-                            <Eye className="h-4 w-4 text-green-500" />
-                            عرض التفاصيل
-                          </DropdownMenuItem>
-
-                          <DropdownMenuSeparator className="my-1" />
-
-                          {/*  Delete (with confirmation) */}
-                          <DropdownMenuItem
-                            onClick={() => setUserToDelete(user)}
-                            className="flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-red-50 cursor-pointer rounded-md transition font-medium"
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                            حذف المستخدم
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {filteredUsers.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              لا توجد نتائج تطابق البحث
-            </div>
-          )}
-
-          {/* Pagination controls */}
-          <div className="mt-4">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(p) => {
-                setCurrentPage(p);
-                getUsers(p, itemsPerPage, roleFilter);
-              }}
-              itemsPerPage={itemsPerPage}
-              totalItems={totalItems}
-              onItemsPerPageChange={(n) => {
-                setItemsPerPage(n);
-                setCurrentPage(1);
-                getUsers(1, n, roleFilter);
-              }}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* View Modal */}
-      <Dialog open={viewModalOpen} onOpenChange={setViewModalOpen}>
-        <DialogContent className="bg-background">
-          <DialogHeader>
-            <DialogTitle className="text-blue-600 text-center" dir="rtl">
-              تفاصيل المستخدم
-            </DialogTitle>
-          </DialogHeader>
-          {selectedUser && (
-            <div className="space-y-3 text-right">
-              <p>{selectedUser.fullName}: الاسم</p>
-              <p>{selectedUser.email} :البريد الإلكتروني</p>
-              <p>الدور: {getRoleLabel(selectedUser.userType)}</p>
-              <p>الهاتف: {selectedUser.phone}</p>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/*  Edit Modal (simplified example) */}
-      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogContent className="bg-background">
-          <DialogHeader>
-            <DialogTitle className="text-blue-600 text-center" dir="rtl">
-              تعديل بيانات المستخدم
-            </DialogTitle>
-          </DialogHeader>
-          {selectedUser && (
-            <div className="space-y-4">
-              <Input
-                value={formData.fullName}
-                onChange={(e) => handleChange("fullName", e.target.value)}
-                placeholder="الاسم الكامل"
-              />
-              {formErrors.fullName && (
-                <p className="text-red-500 text-sm mt-1">
-                  {formErrors.fullName}
-                </p>
-              )}
-              <Input
-                value={formData.email}
-                onChange={(e) => handleChange("email", e.target.value)}
-                placeholder="البريد الإلكتروني"
-              />
-              {formErrors.email && (
-                <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>
-              )}
-              <Button
-                onClick={() => updateUser?.(selectedUser._id)}
-                className="bg-blue-600 hover:bg-blue-700 text-white w-full"
-              >
-                حفظ التغييرات
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* --- نافذة تأكيد حذف المستخدم --- */}
-      <Dialog
-        open={!!userToDelete}
+      <UserDeleteDialog
+        userToDelete={userToDelete}
         onOpenChange={(isOpen) => !isOpen && setUserToDelete(null)}
-      >
-        <DialogContent className="bg-background text-right" dir="rtl">
-          <DialogHeader>
-            <DialogTitle className="text-blue-600 text-right">تأكيد الحذف</DialogTitle>
-            <DialogDescription className="text-primary text-right">
-              هل أنت متأكد أنك تريد حذف المستخدم{" "}
-              {userToDelete?.fullName}؟
-              <br />
-              لا يمكن التراجع عن هذا الإجراء.
-            </DialogDescription>
-          </DialogHeader>
-          {deleteError && <p className="text-sm text-red-600">{deleteError}</p>}
-          <div className="flex justify-end space-x-2 space-x-reverse pt-4">
-            <Button
-              variant="outline"
-              onClick={() => setUserToDelete(null)}
-              disabled={isDeleting}
-            >
-              إلغاء
-            </Button>
-            <Button
-              className="text-white ml-1 border-2 mr-2"
-              variant="destructive"
-              onClick={handleConfirmDeleteUser}
-              disabled={isDeleting}
-            >
-              {isDeleting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Trash2 className="mr-2 h-4 w-4" />
-              )}
-              تأكيد الحذف
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
+        onConfirm={handleConfirmDeleteUser}
+        isDeleting={isDeleting}
+        deleteError={deleteError}
+      />
     </div>
   );
 }
