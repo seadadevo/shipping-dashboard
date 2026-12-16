@@ -210,6 +210,16 @@ export function UserManagement() {
     email: selectedUser?.email || "",
   });
 
+  const handleOpenEdit = (user: User) => {
+    setSelectedUser(user);
+    setFormData({
+      fullName: user.fullName || "",
+      email: user.email || "",
+    });
+    setFormErrors({});
+    setEditModalOpen(true);
+  };
+
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Run validation for the changed field only
@@ -317,10 +327,7 @@ export function UserManagement() {
         setRoleFilter={setRoleFilter}
         getRoleLabel={getRoleLabel}
         getRoleBadgeVariant={getRoleBadgeVariant}
-        onEdit={(user) => {
-          setSelectedUser(user);
-          setEditModalOpen(true);
-        }}
+        onEdit={handleOpenEdit}
         onView={(user) => {
           setSelectedUser(user);
           setViewModalOpen(true);
