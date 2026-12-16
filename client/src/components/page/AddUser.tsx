@@ -275,7 +275,7 @@ export function AddUser({ onSave }: AddUserProps) {
               onClick={() => setUserType("employee")}
               className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
                 userType === "employee"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
+                  ? "bg-primary text-white hover:bg-primary/90 shadow-sm"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
               }`}
             >
@@ -291,7 +291,7 @@ export function AddUser({ onSave }: AddUserProps) {
               onClick={() => setUserType("merchant")}
               className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
                 userType === "merchant"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
+                  ? "bg-primary text-white hover:bg-primary/90 shadow-sm"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
               }`}
             >
@@ -307,7 +307,7 @@ export function AddUser({ onSave }: AddUserProps) {
               onClick={() => setUserType("courier")}
               className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
                 userType === "courier"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
+                  ? "bg-primary text-white hover:bg-primary/90 shadow-sm"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
               }`}
             >
@@ -631,7 +631,7 @@ export function AddUser({ onSave }: AddUserProps) {
           </Button>
           <Button
             onClick={handleSubmit}
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-primary hover:bg-primary/90"
           >
             <Save className="h-4 w-4 mr-2" />
             حفظ البيانات
@@ -641,13 +641,13 @@ export function AddUser({ onSave }: AddUserProps) {
 
       {/* ======================= قسم ملاحظات مهمة (حافظنا على حدود الإشعار) ======================= */}
       {/* لاحظ أننا حافظنا على نمط الحدود هنا لأنه تصميم خاص "للتنبيه" وليس لـ "تجميع المحتوى" */}
-      <Card className="border-l-4 border-orange-500 bg-yellow-50 shadow-sm">
+      <Card className="border-s-4 border-warning/60 bg-warning/5 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-orange-800 text-lg">
+          <CardTitle className="text-foreground text-lg">
             ملاحظات هامة قبل الحفظ
           </CardTitle>
         </CardHeader>
-        <CardContent className="text-orange-700">
+        <CardContent className="text-muted-foreground">
           <ul className="list-disc list-inside space-y-2 text-sm pr-4">
             <li>
               تأكد من صحة البريد الإلكتروني حيث سيتم إرسال تفاصيل الحساب إليه.

@@ -545,9 +545,9 @@ export function RegionsManagement() {
       </div>
 
       {/* Village Delivery Cost Settings Card */}
-      <Card className="border-green-200 ">
+      <Card className="border-border">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center text-green-600">
+          <CardTitle className="text-lg flex items-center text-foreground">
             <MapPin className="h-5 w-5 ml-2" />
             إعدادات توصيل القرى
           </CardTitle>
@@ -576,7 +576,7 @@ export function RegionsManagement() {
             <Button 
               onClick={saveVillageDeliveryCost}
               disabled={isSavingVillageCost}
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {isSavingVillageCost ? (
                 <Loader2 className="h-4 w-4 animate-spin ml-2" />

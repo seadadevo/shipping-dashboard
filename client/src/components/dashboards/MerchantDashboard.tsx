@@ -119,7 +119,7 @@ export function MerchantDashboard() {
       case "Delivered":
         return <CheckCircle className="h-5 w-5 text-green-600" />;
       case "On the Way":
-        return <Truck className="h-5 w-5 text-purple-600" />;
+        return <Truck className="h-5 w-5 text-primary" />;
       case "Processing":
         return <Clock className="h-5 w-5 text-yellow-600" />;
       case "Pending":
@@ -136,7 +136,7 @@ export function MerchantDashboard() {
       case "Delivered":
         return "bg-green-100 text-green-800";
       case "On the Way":
-        return "bg-purple-100 text-purple-800";
+        return "bg-primary/10 text-foreground";
       case "Processing":
         return "bg-yellow-100 text-yellow-800";
       case "Pending":
@@ -182,7 +182,7 @@ export function MerchantDashboard() {
           </p>
         </div>
         <div className="flex space-x-2 space-x-reverse">
-          <Button className="bg-orange-600 hover:bg-orange-700"
+          <Button className="bg-primary hover:bg-primary/90"
           onClick={() => navigate('/create-order')}
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -312,17 +312,17 @@ export function MerchantDashboard() {
         </CardContent>
       </Card>
 
-      <Card className="border-orange-200 bg-orange-50">
+      <Card className="border-border bg-surface">
         <CardHeader>
-          <CardTitle className="text-orange-800">إنشاء طلب شحن جديد</CardTitle>
-          <CardDescription className="text-orange-700">
+          <CardTitle className="text-foreground">إنشاء طلب شحن جديد</CardTitle>
+          <CardDescription className="text-muted-foreground">
             ابدأ بإنشاء طلب شحن جديد بخطوات بسيطة
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button 
             size="lg" 
-            className="w-full bg-orange-600 hover:bg-orange-700"
+            className="w-full bg-primary hover:bg-primary/90"
             onClick={() => navigate('/create-order')}
           >
             <Plus className="h-5 w-5 mr-2" />
@@ -392,17 +392,14 @@ export function MerchantDashboard() {
   );
 }
 
-const StatusCard = ({ icon: Icon, title, count, color, iconColor }: any) => (
-  <div className="p-4 border rounded-lg hover:shadow-md transition-shadow">
-    <div className="flex items-center justify-between mb-2">
-      <div className={`p-2 rounded-full bg-gray-50`}>
-        <Icon className={`h-5 w-5 ${iconColor}`} />
-      </div>
-      <div className="text-2xl font-bold">{count}</div>
+const StatusCard = ({ icon: Icon, title, count, iconColor }: any) => (
+  <div className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+    <div className="flex items-start justify-between gap-2">
+      <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
+      <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] bg-muted ${iconColor}`}>
+        <Icon className="h-4 w-4" />
+      </span>
     </div>
-    <h3 className="font-medium text-sm mb-1">{title}</h3>
-    <Badge variant="secondary" className={color}>
-      {count} طلب
-    </Badge>
+    <p className="num mt-3 text-[24px] font-bold leading-none text-foreground">{count}</p>
   </div>
 );

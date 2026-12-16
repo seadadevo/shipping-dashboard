@@ -238,11 +238,11 @@ export const MyDeliveries: React.FC = () => {
     const remainingHours = hours % 24;
     
     if (remainingHours === 0) {
-      return days === 1 ? 'يوم واحد' : `${days} ${days === 2 ? 'يومان' : 'أيام'}`;
+      return days === 1 ? 'يوم واحد' : days === 2 ? 'يومان' : days <= 10 ? `${days} أيام` : `${days} يومًا`;
     }
     
-    const daysText = days === 1 ? 'يوم' : days === 2 ? 'يومان' : `${days} أيام`;
-    const hoursText = remainingHours === 1 ? 'ساعة' : remainingHours === 2 ? 'ساعتان' : `${remainingHours} ساعة`;
+    const daysText = days === 1 ? 'يوم' : days === 2 ? 'يومان' : days <= 10 ? `${days} أيام` : `${days} يومًا`;
+    const hoursText = remainingHours === 1 ? 'ساعة' : remainingHours === 2 ? 'ساعتان' : remainingHours <= 10 ? `${remainingHours} ساعات` : `${remainingHours} ساعة`;
     
     return `${daysText} و ${hoursText}`;
   };
@@ -299,7 +299,7 @@ export const MyDeliveries: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-primary">توصيلاتي المكتملة</h1>
+          <h1 className="text-[28px] font-bold text-foreground">توصيلاتي المكتملة</h1>
           <p className="text-muted-foreground mt-1">
             سجل كامل لجميع التوصيلات التي قمت بها
           </p>
@@ -312,78 +312,78 @@ export const MyDeliveries: React.FC = () => {
 
       {/* Period Stats */}
       <div className="grid gap-4 md:grid-cols-5">
-        <Card className="border-green-200 bg-secondary">
+        <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">إجمالي التوصيلات</p>
-                <h3 className="text-3xl font-bold text-green-700 mt-2">{stats.totalDeliveries}</h3>
-                <p className="text-xs text-green-600 mt-1">طلب مكتمل</p>
+                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.totalDeliveries}</h3>
+                <p className="text-xs text-muted-foreground mt-1">طلب مكتمل</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
-                <CheckCircle2 className="h-6 w-6 text-green-700" />
+              <div className="h-12 w-12 rounded-full bg-success/10 flex items-center justify-center">
+                <CheckCircle2 className="h-6 w-6 text-success" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-blue-200 bg-secondary">
+        <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">توصيلات اليوم</p>
-                <h3 className="text-3xl font-bold text-blue-700 mt-2">{stats.todayDeliveries}</h3>
-                <p className="text-xs text-blue-600 mt-1">طلب</p>
+                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.todayDeliveries}</h3>
+                <p className="text-xs text-muted-foreground mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-                <Package className="h-6 w-6 text-blue-700" />
+              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Package className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-purple-200 bg-secondary">
+        <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">هذا الأسبوع</p>
-                <h3 className="text-3xl font-bold text-purple-700 mt-2">{stats.weekDeliveries}</h3>
-                <p className="text-xs text-purple-600 mt-1">طلب</p>
+                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.weekDeliveries}</h3>
+                <p className="text-xs text-muted-foreground mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center">
-                <Calendar className="h-6 w-6 text-purple-700" />
+              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Calendar className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-orange-200 bg-secondary">
+        <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">هذا الشهر</p>
-                <h3 className="text-3xl font-bold text-orange-700 mt-2">{stats.monthDeliveries}</h3>
-                <p className="text-xs text-orange-600 mt-1">طلب</p>
+                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.monthDeliveries}</h3>
+                <p className="text-xs text-muted-foreground mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center">
-                <Calendar className="h-6 w-6 text-orange-700" />
+              <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center">
+                <Calendar className="h-6 w-6 text-warning" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-indigo-200 bg-secondary">
+        <Card className="border-border bg-surface">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">متوسط مدة التوصيل</p>
-                <h3 className="text-2xl font-bold text-indigo-700 mt-2">
+                <h3 className="text-2xl font-bold text-primary mt-2">
                   {formatDeliveryTime(calculateAverageDeliveryTime(deliveries))}
                 </h3>
-                <p className="text-xs text-indigo-600 mt-1">الوقت المتوقع</p>
+                <p className="text-xs text-muted-foreground mt-1">الوقت المتوقع</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                <Clock className="h-6 w-6 text-indigo-700" />
+              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Clock className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>
