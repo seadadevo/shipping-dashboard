@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import api from "../../lib/api";
 import type { City, Governorate, User } from "../../types";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Card, CardContent } from "../ui/card";
 import { Input } from "../ui/input";
 import { Pagination } from "../ui/pagination";
 import {
@@ -184,16 +183,16 @@ export default function DriverManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">إدارة السائقين</h1>
-          <p className="text-muted-foreground mt-2">تعيين المدن للسائقين</p>
-        </div>
+      <div>
+        <h1 className="text-[28px] font-semibold leading-tight text-foreground">
+          إدارة السائقين
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">تعيين المدن للسائقين</p>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="ابحث عن سائق بالاسم، الهاتف، أو المدينة..."
             value={searchQuery}
@@ -205,7 +204,7 @@ export default function DriverManagement() {
           value={statusFilter}
           onValueChange={(value: any) => setStatusFilter(value)}
         >
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder="تصفية حسب الحالة" />
           </SelectTrigger>
           <SelectContent>
@@ -230,10 +229,13 @@ export default function DriverManagement() {
         </Alert>
       )}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {filteredDrivers.length === 0 ? (
-          <div className="col-span-full text-center py-8 text-muted-foreground">
-            {searchQuery ? "لا توجد نتائج للبحث" : "لا يوجد سائقين"}
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card py-12 text-center">
+            <Truck className="h-10 w-10 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              {searchQuery ? "لا توجد نتائج للبحث" : "لا يوجد سائقين مسجلين"}
+            </p>
           </div>
         ) : (
           filteredDrivers
@@ -258,15 +260,6 @@ export default function DriverManagement() {
           totalItems={filteredDrivers.length}
           onItemsPerPageChange={setItemsPerPage}
         />
-      )}
-
-      {drivers.length === 0 && (
-        <Card>
-          <CardContent className="text-center py-10">
-            <Truck className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">لا يوجد سائقين مسجلين</p>
-          </CardContent>
-        </Card>
       )}
 
       <CityAssignmentDialog
