@@ -906,9 +906,9 @@ export function OrderManagement() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-purple-200">
-                  <CardHeader className="pb-3 bg-purple-50">
-                    <CardTitle className="text-sm flex items-center text-purple-800">
+                <Card className="border-border">
+                  <CardHeader className="pb-3 bg-primary/10">
+                    <CardTitle className="text-sm flex items-center text-foreground">
                       <Store className="h-4 w-4 ml-2" />
                       بيانات التاجر (المرسل)
                     </CardTitle>
@@ -1033,9 +1033,9 @@ export function OrderManagement() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-indigo-200">
-                  <CardHeader className="pb-3 bg-indigo-50">
-                    <CardTitle className="text-sm flex items-center text-indigo-800">
+                <Card className="border-border">
+                  <CardHeader className="pb-3 bg-primary/10">
+                    <CardTitle className="text-sm flex items-center text-foreground">
                       <Clock className="h-4 w-4 ml-2" />
                       الحالة والتتبع
                     </CardTitle>

@@ -399,12 +399,12 @@ export function CreateOrder() {
    
     <div className="space-y-8  mx-auto pb-12">
       <div className="flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-blue-600">إنشاء طلب جديد</h1>
+        <h1 className="text-[28px] font-bold tracking-tight text-foreground">إنشاء طلب جديد</h1>
         <p className="text-gray-500">قم بملء البيانات التالية لإنشاء طلب شحن جديد وإضافته للنظام.</p>
       </div>
 
       {success && (
-        <Alert className='bg-green-50 border-green-200 text-green-800'>
+        <Alert className='border-success/30 bg-success/10 text-foreground'>
             <CheckCircleIcon className='h-4 w-4' />
             <AlertTitle>تم بنجاح</AlertTitle>
             <AlertDescription>{success}</AlertDescription>
@@ -421,7 +421,7 @@ export function CreateOrder() {
 
       
       {['admin', 'employee'].includes(user?.userType || '') && (
-          <Card className={`border-2 shadow-sm transition-all ${selectedMerchant ? 'border-green-500 bg-green-50/30' : 'border-secondary'}`}>
+          <Card className={`border-2 shadow-sm transition-all ${selectedMerchant ? 'border-primary bg-primary/5' : 'border-secondary'}`}>
             <CardHeader className='pb-4 border-b mb-4 bg-secondary'>
                 <CardTitle className="text-lg flex items-center ">
                     <Store className="h-5 w-5 mx-2 text-blue-800" /> تحديد التاجر (المرسل)<span className="text-red-500 mr-1 text-sm">*</span>
@@ -732,7 +732,7 @@ export function CreateOrder() {
       <Card className="shadow-sm">
         <CardHeader className="bg-secondary border-b pb-4 mb-4">
             <div className="flex items-center justify-between">
-                <CardTitle className='flex items-center text-lg'><Package className='h-5 w-5 mx-2 text-purple-600'/> محتويات الشحنة</CardTitle>
+                <CardTitle className='flex items-center text-lg'><Package className='h-5 w-5 mx-2 text-primary'/> محتويات الشحنة</CardTitle>
                 <Dialog open={isAddingProduct} onOpenChange={setIsAddingProduct}>
                     <DialogTrigger asChild>
                         <Button className='bg-blue-600 hover:bg-blue-700'> 
@@ -826,7 +826,7 @@ export function CreateOrder() {
 
       {/* معلومات الأسعار والإعدادات */}
       {weightSettings && (
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-xl p-4 shadow-md">
+          <div className="border border-warning/40 bg-warning/5 rounded-xl p-4">
               <div className="flex items-start gap-3">
                   <div className="bg-amber-100 p-2 rounded-lg">
                       <Info className="h-5 w-5 text-amber-700" />
@@ -862,24 +862,24 @@ export function CreateOrder() {
       )}
 
       {/* 6. ملخص التكلفة والوزن */}
-      <Card className="shadow-2xl border-2 border-purple-200 bg-background from-purple-50 via-blue-50 to-indigo-50 overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 text-white pb-5">
+      <Card className="border border-border bg-surface shadow-card overflow-hidden">
+        <CardHeader className="bg-navy text-white pb-5">
             <CardTitle className='flex items-center text-2xl font-bold justify-center'>
                 <Weight className='h-7 w-7 mx-2 animate-pulse'/> ملخص الشحنة والتكلفة
             </CardTitle>
-            <CardDescription className="text-purple-100 text-center text-base">الحساب التلقائي المباشر</CardDescription>
+            <CardDescription className="text-primary text-center text-base">الحساب التلقائي المباشر</CardDescription>
         </CardHeader>
         <CardContent className='space-y-6 pt-6'>
             <div className="grid gap-6 md:grid-cols-2">
                 {/* إجمالي الوزن */}
-                <div className="relative bg-secondary from-orange-50 to-amber-50 p-6 rounded-2xl shadow-xl border-2 border-orange-300 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+                <div className="relative rounded-2xl border border-warning/40 bg-warning/5 p-6 transition-all duration-300 hover:shadow-card">
                     <div className="absolute top-2 left-2">
                         <div className="bg-orange-200 rounded-full p-1.5">
                             <Package className="h-4 w-4 text-orange-700" />
                         </div>
                     </div>
                     <div className="flex flex-col items-center justify-center space-y-3 mt-2">
-                        <div className="bg-gradient-to-br from-orange-500 to-amber-600 p-4 rounded-2xl shadow-lg">
+                        <div className="bg-warning p-4 rounded-2xl">
                             <Weight className="h-8 w-8 text-white" />
                         </div>
                         <span className="text-sm font-bold text-orange-800 uppercase tracking-wide">إجمالي الوزن</span>
@@ -896,14 +896,14 @@ export function CreateOrder() {
                 </div>
 
                 {/* التكلفة المحسوبة */}
-                <div className="relative bg-secondary from-green-50 to-emerald-50 p-6 rounded-2xl shadow-xl border-2 border-green-300 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+                <div className="relative rounded-2xl border border-success/30 bg-success/5 p-6 transition-all duration-300 hover:shadow-card">
                     <div className="absolute top-2 left-2">
                         <div className="bg-green-200 rounded-full p-1.5">
                             <CheckCircle className="h-4 w-4 text-green-700" />
                         </div>
                     </div>
                     <div className="flex flex-col items-center justify-center space-y-3 mt-2">
-                        <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-4 rounded-2xl shadow-lg">
+                        <div className="bg-success p-4 rounded-2xl">
                             <DollarSign className="h-8 w-8 text-white" />
                         </div>
                         <span className="text-sm font-bold text-green-800 uppercase tracking-wide">التكلفة الإجمالية</span>
@@ -939,16 +939,16 @@ export function CreateOrder() {
             </div>
 
             {/* شريط التقدم البصري */}
-            <div className="bg-secondary rounded-xl p-5 shadow-md border border-indigo-100">
+            <div className="bg-secondary rounded-xl p-5 shadow-md border border-border">
                 <div className="flex items-center justify-between mb-3">
                     <span className="text-sm font-bold text-primary">اكتمال البيانات</span>
-                    <span className="text-xs font-semibold text-indigo-600">
+                    <span className="text-xs font-semibold text-primary">
                         {calculatedCost !== null ? '100%' : formData.governorateName && formData.cityName && formData.shippingType ? '75%' : products.length > 0 ? '50%' : '25%'}
                     </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div 
-                        className="bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-500 h-3 rounded-full transition-all duration-500 ease-out"
+                        className="bg-primary h-3 rounded-full transition-all duration-500 ease-out"
                         style={{ 
                             width: calculatedCost !== null ? '100%' : formData.governorateName && formData.cityName && formData.shippingType ? '75%' : products.length > 0 ? '50%' : '25%'
                         }}
@@ -958,33 +958,33 @@ export function CreateOrder() {
 
             {/* تفاصيل الحساب */}
             {calculatedCost !== null && (
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-xl p-5">
+                <div className="bg-primary/5 border-2 border-border rounded-xl p-5">
                     <div className="flex items-start gap-3">
-                        <div className="bg-indigo-100 p-2 rounded-lg">
-                            <CheckCircleIcon className="h-5 w-5 text-indigo-600" />
+                        <div className="bg-primary/10 p-2 rounded-lg">
+                            <CheckCircleIcon className="h-5 w-5 text-primary" />
                         </div>
                         <div className="flex-1">
-                            <p className="font-bold text-indigo-900 mb-2 text-lg">التكلفة محسوبة بناءً على:</p>
-                            <ul className="text-sm text-indigo-800 space-y-1.5">
+                            <p className="font-bold text-foreground mb-2 text-lg">التكلفة محسوبة بناءً على:</p>
+                            <ul className="text-sm text-foreground space-y-1.5">
                                 <li className="flex items-center gap-2">
-                                    <span className="bg-indigo-200 rounded-full w-1.5 h-1.5"></span>
+                                    <span className="bg-primary/20 rounded-full w-1.5 h-1.5"></span>
                                     <span> المحافظة: <strong>{formData.governorateName}</strong></span>
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <span className="bg-indigo-200 rounded-full w-1.5 h-1.5"></span>
+                                    <span className="bg-primary/20 rounded-full w-1.5 h-1.5"></span>
                                     <span> المدينة: <strong>{formData.cityName}</strong></span>
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <span className="bg-indigo-200 rounded-full w-1.5 h-1.5"></span>
+                                    <span className="bg-primary/20 rounded-full w-1.5 h-1.5"></span>
                                     <span> نوع الشحن: <strong>{formData.shippingType}</strong></span>
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <span className="bg-indigo-200 rounded-full w-1.5 h-1.5"></span>
+                                    <span className="bg-primary/20 rounded-full w-1.5 h-1.5"></span>
                                     <span> الوزن الإجمالي: <strong>{formData.totalWeight} كجم</strong></span>
                                 </li>
                                 {formData.villageDelivery && (
                                     <li className="flex items-center gap-2">
-                                        <span className="bg-indigo-200 rounded-full w-1.5 h-1.5"></span>
+                                        <span className="bg-primary/20 rounded-full w-1.5 h-1.5"></span>
                                         <span> توصيل قرية: <strong>نعم (رسوم إضافية)</strong></span>
                                     </li>
                                 )}
@@ -996,7 +996,7 @@ export function CreateOrder() {
 
             {/* ملاحظة تنبيهية */}
             {!calculatedCost && (
-                <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 flex items-start gap-3 shadow-md">
+                <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
                     <AlertCircle className="h-6 w-6 text-amber-600 mt-0.5 flex-shrink-0 animate-pulse" />
                     <div className="text-sm text-amber-900">
                         <p className="font-bold mb-1.5 text-base"> لحساب التكلفة تلقائياً:</p>
@@ -1014,7 +1014,7 @@ export function CreateOrder() {
       {/* جدول تفصيل التكلفة */}
       {costBreakdown && calculatedCost !== null && (
         <Card className="shadow-lg border-2 border-green-200">
-          <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b-2 border-green-200">
+          <CardHeader className="border-b border-border bg-muted">
             <CardTitle className="flex items-center text-lg text-green-800">
               <DollarSign className="h-6 w-6 mx-2 text-green-600" />
               تفاصيل حساب التكلفة
@@ -1116,7 +1116,7 @@ export function CreateOrder() {
             <Button 
                 onClick={handleSubmit} 
                 size="lg"
-                className="bg-green-600 hover:bg-green-700 min-w-[200px] text-base font-bold shadow-md" 
+                className="min-w-[200px] bg-primary text-base font-bold hover:bg-primary/90" 
                 disabled={products.length === 0 || loading}
             >
                 {loading ? (

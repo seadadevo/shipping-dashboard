@@ -367,7 +367,7 @@ export function UserManagement() {
             <CardTitle className="text-sm font-medium">المديرين</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="num text-2xl font-bold text-foreground">
               {statsLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-red-600" />
               ) : (
@@ -381,7 +381,7 @@ export function UserManagement() {
             <CardTitle className="text-sm font-medium">العمال</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="num text-2xl font-bold text-foreground">
               {statsLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-red-600" />
               ) : (
@@ -395,7 +395,7 @@ export function UserManagement() {
             <CardTitle className="text-sm font-medium">التجار</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
+            <div className="num text-2xl font-bold text-foreground">
               {statsLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
               ) : (
@@ -411,7 +411,7 @@ export function UserManagement() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="num text-2xl font-bold text-foreground">
               {statsLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-green-600" />
               ) : (

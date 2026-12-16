@@ -281,10 +281,10 @@ export default function DriverManagement() {
             .map((driver) => (
               <Card
                 key={driver._id}
-                className={`overflow-hidden transition-all duration-200 hover:shadow-md border-l-4 ${
+                className={`overflow-hidden transition-all duration-200 hover:shadow-md border-s-4 ${
                   driver.isAvailable
-                    ? "border-l-green-500"
-                    : "border-l-gray-300"
+                    ? "border-s-status-delivered"
+                    : "border-s-border"
                 }`}
               >
                 <div className="p-4 flex flex-wrap items-center justify-between gap-4">
@@ -293,8 +293,8 @@ export default function DriverManagement() {
                     <div
                       className={`p-2 rounded-full ${
                         driver.isAvailable
-                          ? "bg-green-100 text-green-600"
-                          : "bg-gray-100 text-gray-500"
+                          ? "bg-status-delivered/10 text-status-delivered"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       <Truck className="h-5 w-5" />
@@ -327,7 +327,7 @@ export default function DriverManagement() {
                       variant={driver.isAvailable ? "default" : "secondary"}
                       className={`${
                         driver.isAvailable
-                          ? "bg-green-500 hover:bg-green-600"
+                          ? "bg-primary hover:bg-primary/90"
                           : "bg-gray-400"
                       } shadow-none`}
                     >
@@ -392,8 +392,8 @@ export default function DriverManagement() {
                   <Button
                     onClick={() => openAssignDialog(driver)}
                     size="sm"
-                    variant="default"
-                    className="bg-blue-600 hover:bg-blue-700 text-white min-w-[120px] shadow-sm hover:shadow cursor-pointer"
+                    variant="outline"
+                    className="min-w-[120px] cursor-pointer"
                   >
                     تعديل المدن
                   </Button>

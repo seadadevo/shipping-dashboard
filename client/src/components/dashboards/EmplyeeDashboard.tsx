@@ -161,8 +161,8 @@ export function EmployeeDashboard() {
           name: "في الطريق",
           count: onTheWay,
           icon: Truck,
-          color: "bg-purple-100 text-purple-800",
-          iconColor: "text-purple-600",
+          color: "bg-primary/10 text-foreground",
+          iconColor: "text-primary",
         },
         {
           id: "delivered",
@@ -236,7 +236,7 @@ export function EmployeeDashboard() {
       case "تم التسليم":
         return <CheckCircle className="h-5 w-5 text-green-600" />;
       case "تم التسليم للمندوب":
-        return <Truck className="h-5 w-5 text-purple-600" />;
+        return <Truck className="h-5 w-5 text-primary" />;
       case "قيد الانتظار":
         return <Clock className="h-5 w-5 text-yellow-600" />;
       case "طلب جديد":
@@ -251,7 +251,7 @@ export function EmployeeDashboard() {
       case "تم التسليم":
         return "bg-green-100 text-green-800";
       case "تم التسليم للمندوب":
-        return "bg-purple-100 text-purple-800";
+        return "bg-primary/10 text-foreground";
       case "قيد الانتظار":
         return "bg-yellow-100 text-yellow-800";
       case "طلب جديد":
@@ -346,18 +346,15 @@ export function EmployeeDashboard() {
               return (
                 <div
                   key={status.id}
-                  className="p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer"
+                  className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className={`p-2 rounded-full bg-gray-50`}>
-                      <Icon className={`h-5 w-5 ${status.iconColor}`} />
-                    </div>
-                    <div className="text-2xl font-bold">{status.count}</div>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-medium text-muted-foreground">{status.name}</p>
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] bg-muted ${status.iconColor}`}>
+                      <Icon className="h-4 w-4" />
+                    </span>
                   </div>
-                  <h3 className="font-medium text-sm mb-1">{status.name}</h3>
-                  <Badge variant="secondary" className={status.color}>
-                    {status.count} طلب
-                  </Badge>
+                  <p className="num mt-3 text-[24px] font-bold leading-none text-foreground">{status.count}</p>
                 </div>
               );
             })}

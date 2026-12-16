@@ -358,7 +358,7 @@ export function ShippingTypeManagement() {
                       </TableCell>
                       <TableCell className="text-center">
                         <Badge variant="outline" className="text-xs">
-                          {type.minDeliveryDays} - {type.maxDeliveryDays} يوم
+                          من {type.minDeliveryDays} إلى {type.maxDeliveryDays} يوم
                         </Badge>
                       </TableCell>
                       <TableCell className="text-center">
@@ -555,7 +555,7 @@ export function ShippingTypeManagement() {
       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent  className="bg-background"  dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-primary text-right text-blue-600">هل أنت متأكد؟</AlertDialogTitle>
+            <AlertDialogTitle className="text-foreground text-right">هل أنت متأكد؟</AlertDialogTitle>
             <AlertDialogDescription className='text-right text-primary'>
               هل تريد بالتأكيد حذف نوع الشحن هذا؟ لا يمكن التراجع عن هذا
               الإجراء.
@@ -565,7 +565,7 @@ export function ShippingTypeManagement() {
             <AlertDialogCancel>إلغاء</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive hover:bg-destructive/90"
               disabled={loading}
             >
               {loading ? "جاري الحذف..." : "حذف"}
