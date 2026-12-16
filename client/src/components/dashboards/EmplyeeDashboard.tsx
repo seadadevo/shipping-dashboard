@@ -7,9 +7,6 @@ import {
   XCircle,
   Pause,
   DollarSign,
-  TrendingUp,
-  Activity,
-  Users,
   Phone,
   MapPin,
   Loader2,
@@ -27,6 +24,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Order, User } from "../../types";
 import api from "../../lib/api.ts";
+import { EmployeeStatsCards } from "./employee/EmployeeStatsCards";
+import {
+  EmployeeStatusReportCard,
+  type StatusSummary,
+} from "./employee/EmployeeStatusReportCard";
+import {
+  getOrderStatusIcon,
+  getOrderStatusColor,
+} from "./employee/orderStatusHelpers";
 
 export function EmployeeDashboard() {
   const navigate = useNavigate();
@@ -83,15 +89,6 @@ export function EmployeeDashboard() {
       0
     );
   }, [users]);
-
-  type StatusSummary = {
-    id: string;
-    name: string;
-    count: number;
-    icon: any;
-    color: string;
-    iconColor: string;
-  };
 
   const { ordersRate, allProcessingOrders, allRecentOrders, orderStatuses } =
     useMemo(() => {
@@ -231,35 +228,8 @@ export function EmployeeDashboard() {
   }
 
   ///////////////////////////////////////////////////////////
-  const getOrderStatusIcon = (status: string) => {
-    switch (status) {
-      case "تم التسليم":
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
-      case "تم التسليم للمندوب":
-        return <Truck className="h-5 w-5 text-primary" />;
-      case "قيد الانتظار":
-        return <Clock className="h-5 w-5 text-yellow-600" />;
-      case "طلب جديد":
-        return <Package className="h-5 w-5 text-blue-600" />;
-      default:
-        return <Package className="h-5 w-5 text-gray-600" />;
-    }
-  };
 
-  const getOrderStatusColor = (status: string) => {
-    switch (status) {
-      case "تم التسليم":
-        return "bg-green-100 text-green-800";
-      case "تم التسليم للمندوب":
-        return "bg-primary/10 text-foreground";
-      case "قيد الانتظار":
-        return "bg-yellow-100 text-yellow-800";
-      case "طلب جديد":
-        return "bg-blue-100 text-blue-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
+  ///////////////////////////////////////////////////////////
 
   return (
     <div className="space-y-6">
@@ -275,92 +245,14 @@ export function EmployeeDashboard() {
       </div>
 
       {/* إحصائيات عامة */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              إجمالي الطلبات
-            </CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{orders.length}</div>
-            <p className="text-xs text-muted-foreground">جميع الطلبات</p>
-          </CardContent>
-        </Card>
+      <EmployeeStatsCards
+        ordersCount={orders.length}
+        ordersRate={ordersRate}
+        processingCount={allProcessingOrders}
+        merchantsCount={merchantsCount}
+      />
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">معدل النجاح</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {ordersRate}%
-            </div>
-            <p className="text-xs text-muted-foreground">من إجمالي الطلبات</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              طلبات تحتاج معالجة
-            </CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
-              {allProcessingOrders}
-            </div>
-            <p className="text-xs text-muted-foreground">تحتاج تدخل النظام</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              التجار النشطين
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{merchantsCount}</div>
-            <p className="text-xs text-muted-foreground">تاجر نشط اليوم</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* تقرير حالات الطلبات */}
-      <Card>
-        <CardHeader>
-          <CardTitle>تقرير حالات الطلبات</CardTitle>
-          <CardDescription>
-            عرض تفصيلي لجميع حالات الطلبات الحالية في النظام
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {orderStatuses.map((status) => {
-              const Icon = status.icon;
-              return (
-                <div
-                  key={status.id}
-                  className="rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)]"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-[13px] font-medium text-muted-foreground">{status.name}</p>
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] bg-muted ${status.iconColor}`}>
-                      <Icon className="h-4 w-4" />
-                    </span>
-                  </div>
-                  <p className="num mt-3 text-[24px] font-bold leading-none text-foreground">{status.count}</p>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+      <EmployeeStatusReportCard orderStatuses={orderStatuses} />
 
       {/* الطلبات الحديثة */}
       <Card>
