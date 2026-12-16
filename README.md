@@ -1,4 +1,10 @@
 # 📦 Shipping Dashboard - نظام إدارة الشحن
+### Admin: ahmedmagdee04@gmail.com
+### employee: employee@wassaley.com
+### merchant: merchant@wassaley.com
+### courier: karim@wassaley.com
+
+### password: Demo@2026
 
 A comprehensive full-stack shipping management system with AI-powered assistance, built with React, TypeScript, Node.js, and MongoDB.
 
