@@ -13,7 +13,7 @@ export const getStatusIcon = (status: string) => {
   switch (status) {
     case "Delivered":
       return <CheckCircle className="h-4 w-4" />;
-    case "Shipped":
+    case "On the Way":
       return <Truck className="h-4 w-4" />;
     case "Processing":
       return <Clock className="h-4 w-4" />;
@@ -30,7 +30,7 @@ export const getStatusColor = (status: string) => {
   switch (status) {
     case "Delivered":
       return "bg-green-100 text-green-800";
-    case "Shipped":
+    case "On the Way":
       return "bg-blue-100 text-blue-800";
     case "Processing":
       return "bg-yellow-100 text-yellow-800";
