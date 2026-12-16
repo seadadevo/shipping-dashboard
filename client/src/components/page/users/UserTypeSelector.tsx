@@ -16,7 +16,7 @@ export function UserTypeSelector({ userType, setUserType }: UserTypeSelectorProp
           <CardDescription>اختر نوع الحساب المراد إنشاؤه</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-2 space-x-4 space-x-reverse">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Button
               onClick={() => setUserType("employee")}
               className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
