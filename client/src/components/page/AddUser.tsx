@@ -1,42 +1,18 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import {
-  ArrowRight,
-  Save,
-  X,
-  User,
-  Mail,
-  Lock,
-  Phone,
-  MapPin,
-  Eye,
-  EyeOff,
-  Store,
-  DollarSign,
-  Percent,
-  Loader2,
-} from "lucide-react";
+
+import { ArrowRight, Save, X, User, Mail, Lock, Phone, MapPin, Eye, EyeOff, Store, DollarSign, Percent, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "../../lib/api";
 import type { Governorate, City } from "../../types";
+import { MerchantInfoCard } from "./add-user/MerchantInfoCard";
+import { LocationCard } from "./add-user/LocationCard";
+import { AddUserNotes } from "./add-user/AddUserNotes";
 
 // ... (Interface and constant data remain unchanged)
 interface AddUserProps {
@@ -263,64 +239,7 @@ export function AddUser({ onSave }: AddUserProps) {
         </div>
       </div>
 
-      {/* ======================= قسم اختيار نوع المستخدم (الحدود إزيلت وأضيف الظل) ======================= */}
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle>نوع المستخدم</CardTitle>
-          <CardDescription>اختر نوع الحساب المراد إنشاؤه</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-2 space-x-4 space-x-reverse">
-            <Button
-              onClick={() => setUserType("employee")}
-              className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
-                userType === "employee"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
-              }`}
-            >
-              <Store
-                className={`h-4 w-4 mr-2 ${
-                  userType === "employee" ? "text-white" : "text-gray-500"
-                }`}
-              />
-              موظف
-            </Button>
-
-            <Button
-              onClick={() => setUserType("merchant")}
-              className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
-                userType === "merchant"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
-              }`}
-            >
-              <Store
-                className={`h-4 w-4 mr-2 ${
-                  userType === "merchant" ? "text-white" : "text-gray-500"
-                }`}
-              />
-              تاجر
-            </Button>
-
-            <Button
-              onClick={() => setUserType("courier")}
-              className={`flex-1 cursor-pointer transition-all duration-200 font-semibold ${
-                userType === "courier"
-                  ? "bg-green-600 text-white hover:bg-green-700 shadow-md"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 border"
-              }`}
-            >
-              <User
-                className={`h-4 w-4 mr-2 ${
-                  userType === "courier" ? "text-white" : "text-gray-500"
-                }`}
-              />
-              مندوب توصيل
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <RoleSelector userType={userType} onSelect={setUserType} />
 
       {/* ======================= قسم البيانات الأساسية (الحدود إزيلت وأضيف الظل) ======================= */}
       <Card className="shadow-lg">
@@ -445,178 +364,14 @@ export function AddUser({ onSave }: AddUserProps) {
         </CardContent>
       </Card>
 
-      {/* ======================= معلومات المتجر (للتجار فقط) (الحدود إزيلت وأضيف الظل) ======================= */}
-      {userType === "merchant" && (
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle>معلومات المتجر والتكاليف</CardTitle>
-            <CardDescription>
-              بيانات المتجر والتكاليف الخاصة للشحن والرفض
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* اسم المتجر */}
-            <div className="space-y-2">
-              <Label htmlFor="storeName" className="flex items-center">
-                <Store className="h-4 w-4 ml-1 text-primary" />
-                اسم المتجر *
-              </Label>
-              <Input
-                id="storeName"
-                value={formData.storeName}
-                onChange={(e) => handleInputChange("storeName", e.target.value)}
-                placeholder="أدخل اسم المتجر"
-                className="text-right"
-                required
-              />
-            </div>
+      <MerchantInfoCard formData={formData} onInputChange={handleInputChange} />
 
-            {/* فاصل مرئي */}
-            <div className="border-t pt-6" />
-
-            {/* تكلفة البيك أب ونسبة الرفض */}
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="pickupCost" className="flex items-center">
-                  <DollarSign className="h-4 w-4 ml-1 text-primary" />
-                  تكلفة الاستلام الخاص (جنية) *
-                </Label>
-                <Input
-                  id="pickupCost"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.pickupCost}
-                  onChange={(e) =>
-                    handleInputChange("pickupCost", e.target.value)
-                  }
-                  placeholder="0.00"
-                  className="text-right"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label
-                  htmlFor="rejectionFeePercentage"
-                  className="flex items-center"
-                >
-                  <Percent className="h-4 w-4 ml-1 text-primary" />
-                  نسبة تحمل التاجر للطلبات المرفوضة (%) *
-                </Label>
-                <Input
-                  id="rejectionFeePercentage"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={formData.rejectionFeePercentage}
-                  onChange={(e) =>
-                    handleInputChange("rejectionFeePercentage", e.target.value)
-                  }
-                  placeholder="0.0"
-                  className="text-right"
-                  required
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* ======================= قسم الموقع الجغرافي (الحدود إزيلت وأضيف الظل) ======================= */}
-      {(userType === "merchant" || userType === "courier") && (
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle>الموقع الجغرافي</CardTitle>
-            <CardDescription>المحافظة والمدينة</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* المحافظة */}
-              <div className="space-y-2">
-                <Label htmlFor="governorate" className="flex items-center">
-                  <MapPin className="h-4 w-4 ml-1 text-primary" />
-                  المحافظة *
-                </Label>
-                <Select
-                  value={formData.governorateId}
-                  onValueChange={handleGovernorateChange}
-                  disabled={isLoadingGovernorates}
-                >
-                  <SelectTrigger>
-                    <SelectValue
-                      placeholder={
-                        isLoadingGovernorates
-                          ? "جاري التحميل..."
-                          : "اختر المحافظة"
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {isLoadingGovernorates ? (
-                      <div className="flex items-center justify-center p-2">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      </div>
-                    ) : (
-                      governorates
-                        .filter((g) => g.isActive !== false)
-                        .map((governorate) => (
-                          <SelectItem
-                            key={governorate._id}
-                            value={governorate._id}
-                          >
-                            {governorate.govName}
-                          </SelectItem>
-                        ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* المدينة */}
-              <div className="space-y-2">
-                <Label htmlFor="city" className="flex items-center">
-                  <MapPin className="h-4 w-4 ml-1 text-primary" />
-                  المدينة *
-                </Label>
-                <Select
-                  value={formData.cityId}
-                  onValueChange={(value) => handleInputChange("cityId", value)}
-                  disabled={!formData.governorateId || isLoadingCities}
-                >
-                  <SelectTrigger>
-                    <SelectValue
-                      placeholder={
-                        isLoadingCities
-                          ? "جاري التحميل..."
-                          : !formData.governorateId
-                          ? "اختر المحافظة أولاً"
-                          : availableCities.length === 0
-                          ? "لا توجد مدن متاحة"
-                          : "اختر المدينة"
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {isLoadingCities ? (
-                      <div className="flex items-center justify-center p-2">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      </div>
-                    ) : (
-                      availableCities.map((city) => (
-                        <SelectItem key={city._id} value={city._id}>
-                          {city.cityName}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <LocationCard
+        formData={formData}
+        governorates={governorates}
+        onInputChange={handleInputChange}
+        onGovernorateChange={handleGovernorateChange}
+      />
 
       {/* ======================= قسم أزرار الإجراءات (الحدود إزيلت وأضيف الظل) ======================= */}
       <Card className="shadow-lg">
@@ -631,7 +386,7 @@ export function AddUser({ onSave }: AddUserProps) {
           </Button>
           <Button
             onClick={handleSubmit}
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-primary hover:bg-primary/90"
           >
             <Save className="h-4 w-4 mr-2" />
             حفظ البيانات
@@ -639,37 +394,7 @@ export function AddUser({ onSave }: AddUserProps) {
         </CardContent>
       </Card>
 
-      {/* ======================= قسم ملاحظات مهمة (حافظنا على حدود الإشعار) ======================= */}
-      {/* لاحظ أننا حافظنا على نمط الحدود هنا لأنه تصميم خاص "للتنبيه" وليس لـ "تجميع المحتوى" */}
-      <Card className="border-l-4 border-orange-500 bg-yellow-50 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-orange-800 text-lg">
-            ملاحظات هامة قبل الحفظ
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-orange-700">
-          <ul className="list-disc list-inside space-y-2 text-sm pr-4">
-            <li>
-              تأكد من صحة البريد الإلكتروني حيث سيتم إرسال تفاصيل الحساب إليه.
-            </li>
-            <li>كلمة المرور يجب أن تكون قوية وتحتوي على أحرف وأرقام ورموز.</li>
-            <li>رقم الهاتف مطلوب للتواصل وإرسال الإشعارات.</li>
-            {userType === "merchant" && (
-              <>
-                <hr className="my-3 border-orange-200" />
-                <li>
-                  **تكلفة الاستلام الخاص:** ستُطبق على جميع طلبات هذا التاجر
-                  بدلاً من التكلفة العامة.
-                </li>
-                <li>
-                  **نسبة تحمل الرفض:** تحدد النسبة المئوية للتكلفة التي يتحملها
-                  التاجر عند رفض العميل للطلب.
-                </li>
-              </>
-            )}
-          </ul>
-        </CardContent>
-      </Card>
+      <AddUserNotes />
     </div>
   );
 }
