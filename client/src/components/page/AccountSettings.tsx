@@ -98,7 +98,7 @@ if (passwords.newPassword.length < 8) {
     };
 
     if (isLoading) return <div>Loading Profile...</div>;
-    if (error && !profile) return <div className="text-destructive">{error}</div>;
+    if (error && !profile) return <div className="text-red-500">{error}</div>;
 
     return (
         <div className="space-y-6">
@@ -118,7 +118,7 @@ if (passwords.newPassword.length < 8) {
             <Card>
                 <CardHeader><CardTitle>تعديل كلمة المرور</CardTitle></CardHeader>
                 <CardContent>
-                    {error && <div className="text-destructive mb-4">{error}</div>}
+                    {error && <div className="text-red-500 mb-4">{error}</div>}
                     {message && <div className="text-green-500 mb-4">{message}</div>}
                     
                     <form onSubmit={handlePasswordUpdate} className="space-y-4">

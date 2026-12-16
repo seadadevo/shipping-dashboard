@@ -130,7 +130,7 @@ export function WeightSettings() {
       </div>
 
       {/* current settings */}
-      <Card className="border-border bg-surface">
+      <Card className="border-blue-200 bg-blue-50">
         <CardHeader>
           <CardTitle className="text-blue-800 flex items-center">
             <Info className="h-5 w-5 mr-2" />
@@ -248,7 +248,7 @@ export function WeightSettings() {
             <Button 
               onClick={handleSave}
               disabled={!hasChanges() || isSaving}
-              className="bg-primary hover:bg-primary/90"
+              className="bg-green-600 hover:bg-green-700"
             >
               {isSaving ? (
                 <>
@@ -266,7 +266,7 @@ export function WeightSettings() {
         </CardContent>
       </Card>
       
-      <Card className="border-warning/30 bg-warning/5">
+      <Card className="border-yellow-200 bg-yellow-50">
         <CardHeader>
           <CardTitle className="text-yellow-800">ملاحظات مهمة</CardTitle>
         </CardHeader>

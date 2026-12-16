@@ -25,19 +25,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { Package, Search, Calendar, CheckCircle2, Filter, Download, Clock } from 'lucide-react';
+import { 
+  Package, 
+  Search, 
+  MapPin, 
+  User, 
+  Calendar,
+  CheckCircle2,
+  Eye,
+  Filter,
+  Download,
+  Clock
+} from 'lucide-react';
 import api from '../../lib/api';
 import { Pagination } from '../ui/pagination';
 import type { Order } from '../../types';
 import { toast } from 'sonner';
-import { DeliveriesTable } from "./my-deliveries/DeliveriesTable";
-import { DeliveryDetailsDialog } from "./my-deliveries/DeliveryDetailsDialog";
-import {
-  calculateDeliveryTime,
-  formatDate,
-  formatDeliveryTime,
-  getWeekStart,
-} from "./my-deliveries/format";
 
 interface DeliveryStats {
   todayDeliveries: number;
@@ -82,9 +85,41 @@ export const MyDeliveries: React.FC = () => {
   }, [searchQuery]);
 
   // Helper function to get week start (Saturday)
+  const getWeekStart = (date: Date) => {
+    const d = new Date(date);
+    const day = d.getDay();
+    const diff = day === 6 ? 0 : day + 1; // Saturday is 6
+    d.setDate(d.getDate() - diff);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+
+  // Helper function to format date
+  const formatDate = (date: Date, formatStr: string) => {
+    const months = ['يناير', 'فبراير', 'مارس', 'إبريل', 'مايو', 'يونيو', 
+                    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    
+    const d = new Date(date);
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
+    const hours = d.getHours().toString().padStart(2, '0');
+    const minutes = d.getMinutes().toString().padStart(2, '0');
+    const ampm = d.getHours() >= 12 ? 'م' : 'ص';
+    const hours12 = d.getHours() % 12 || 12;
+
+    if (formatStr === 'dd MMM yyyy') {
+      return `${day} ${month} ${year}`;
+    } else if (formatStr === 'hh:mm a') {
+      return `${hours12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    } else if (formatStr === 'dd/MM/yyyy HH:mm') {
+      return `${day}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${year} ${hours}:${minutes}`;
+    }
+    return date.toLocaleString('ar-EG');
+  };
+
   const fetchDeliveries = async () => {
     try {
-
       setLoading(true);
       const params: Record<string, unknown> = {
         page: currentPage,
@@ -172,6 +207,46 @@ export const MyDeliveries: React.FC = () => {
       totalDeliveries: orders.length,
     });
   };
+
+  const calculateDeliveryTime = (order: Order) => {
+    const created = new Date(order.createdAt);
+    
+    // Try to get delivery date from stateHistory
+    let deliveredDate = new Date(order.updatedAt);
+    
+    if (order.stateHistory && order.stateHistory.length > 0) {
+      // Find the last "Delivered" state change
+      const deliveredState = order.stateHistory
+        .filter((h) => h.newState === 'Delivered')
+        .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime())[0];
+      
+      if (deliveredState) {
+        deliveredDate = new Date(deliveredState.changedAt);
+      }
+    }
+    
+    const hoursDiff = (deliveredDate.getTime() - created.getTime()) / (1000 * 60 * 60);
+    return Math.round(hoursDiff);
+  };
+
+  const formatDeliveryTime = (hours: number): string => {
+    if (hours < 24) {
+      return `${hours} ساعة`;
+    }
+    
+    const days = Math.floor(hours / 24);
+    const remainingHours = hours % 24;
+    
+    if (remainingHours === 0) {
+      return days === 1 ? 'يوم واحد' : `${days} ${days === 2 ? 'يومان' : 'أيام'}`;
+    }
+    
+    const daysText = days === 1 ? 'يوم' : days === 2 ? 'يومان' : `${days} أيام`;
+    const hoursText = remainingHours === 1 ? 'ساعة' : remainingHours === 2 ? 'ساعتان' : `${remainingHours} ساعة`;
+    
+    return `${daysText} و ${hoursText}`;
+  };
+
   const handleViewDetails = (order: Order) => {
     setSelectedOrder(order);
     setIsViewDialogOpen(true);
@@ -224,7 +299,7 @@ export const MyDeliveries: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[28px] font-bold text-foreground">توصيلاتي المكتملة</h1>
+          <h1 className="text-3xl font-bold text-primary">توصيلاتي المكتملة</h1>
           <p className="text-muted-foreground mt-1">
             سجل كامل لجميع التوصيلات التي قمت بها
           </p>
@@ -237,78 +312,78 @@ export const MyDeliveries: React.FC = () => {
 
       {/* Period Stats */}
       <div className="grid gap-4 md:grid-cols-5">
-        <Card className="border-border bg-surface">
+        <Card className="border-green-200 bg-secondary">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">إجمالي التوصيلات</p>
-                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.totalDeliveries}</h3>
-                <p className="text-xs text-muted-foreground mt-1">طلب مكتمل</p>
+                <h3 className="text-3xl font-bold text-green-700 mt-2">{stats.totalDeliveries}</h3>
+                <p className="text-xs text-green-600 mt-1">طلب مكتمل</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-success/10 flex items-center justify-center">
-                <CheckCircle2 className="h-6 w-6 text-success" />
+              <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                <CheckCircle2 className="h-6 w-6 text-green-700" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-surface">
+        <Card className="border-blue-200 bg-secondary">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">توصيلات اليوم</p>
-                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.todayDeliveries}</h3>
-                <p className="text-xs text-muted-foreground mt-1">طلب</p>
+                <h3 className="text-3xl font-bold text-blue-700 mt-2">{stats.todayDeliveries}</h3>
+                <p className="text-xs text-blue-600 mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Package className="h-6 w-6 text-primary" />
+              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                <Package className="h-6 w-6 text-blue-700" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-surface">
+        <Card className="border-purple-200 bg-secondary">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">هذا الأسبوع</p>
-                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.weekDeliveries}</h3>
-                <p className="text-xs text-muted-foreground mt-1">طلب</p>
+                <h3 className="text-3xl font-bold text-purple-700 mt-2">{stats.weekDeliveries}</h3>
+                <p className="text-xs text-purple-600 mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Calendar className="h-6 w-6 text-primary" />
+              <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center">
+                <Calendar className="h-6 w-6 text-purple-700" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-surface">
+        <Card className="border-orange-200 bg-secondary">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">هذا الشهر</p>
-                <h3 className="num text-3xl font-bold text-foreground mt-2">{stats.monthDeliveries}</h3>
-                <p className="text-xs text-muted-foreground mt-1">طلب</p>
+                <h3 className="text-3xl font-bold text-orange-700 mt-2">{stats.monthDeliveries}</h3>
+                <p className="text-xs text-orange-600 mt-1">طلب</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center">
-                <Calendar className="h-6 w-6 text-warning" />
+              <div className="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center">
+                <Calendar className="h-6 w-6 text-orange-700" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-surface">
+        <Card className="border-indigo-200 bg-secondary">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">متوسط مدة التوصيل</p>
-                <h3 className="text-2xl font-bold text-primary mt-2">
+                <h3 className="text-2xl font-bold text-indigo-700 mt-2">
                   {formatDeliveryTime(calculateAverageDeliveryTime(deliveries))}
                 </h3>
-                <p className="text-xs text-muted-foreground mt-1">الوقت المتوقع</p>
+                <p className="text-xs text-indigo-600 mt-1">الوقت المتوقع</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Clock className="h-6 w-6 text-primary" />
+              <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center">
+                <Clock className="h-6 w-6 text-indigo-700" />
               </div>
             </div>
           </CardContent>
@@ -352,13 +427,80 @@ export const MyDeliveries: React.FC = () => {
             </div>
           ) : (
             <>
-              <DeliveriesTable
-                deliveries={deliveries}
-                onView={handleViewDetails}
-                formatDate={formatDate}
-                calculateDeliveryTime={calculateDeliveryTime}
-                formatDeliveryTime={formatDeliveryTime}
-              />
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead className="text-right font-semibold">رقم الطلب</TableHead>
+                      <TableHead className="text-right font-semibold">العميل</TableHead>
+                      <TableHead className="text-right font-semibold">المدينة</TableHead>
+                      <TableHead className="text-right font-semibold">التكلفة</TableHead>
+                      <TableHead className="text-right font-semibold">تاريخ التسليم</TableHead>
+                      <TableHead className="text-right font-semibold">مدة التوصيل</TableHead>
+                      <TableHead className="text-center font-semibold">الإجراءات</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {deliveries.map((order) => {
+                      const deliveredDate = new Date(order.updatedAt);
+                      const hoursDiff = calculateDeliveryTime(order);
+                      const isFast = hoursDiff < 24;
+
+                      return (
+                        <TableRow key={order._id}>
+                          <TableCell className="font-medium">#{order.orderNumber}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              {order.customerName}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-muted-foreground" />
+                              {order.city}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="font-semibold">
+                              {order.orderCost.toFixed(2)} ج.م
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col">
+                              <span className="text-sm">
+                                {formatDate(deliveredDate, 'dd MMM yyyy')}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {formatDate(deliveredDate, 'hh:mm a')}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              variant={isFast ? "default" : "secondary"}
+                              className={isFast ? "bg-green-100 text-green-800" : ""}
+                            >
+                              {formatDeliveryTime(hoursDiff)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleViewDetails(order)}
+                              className="gap-2"
+                            >
+                              <Eye className="h-4 w-4" />
+                              عرض
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
 
               {totalPages > 1 && (
                 <div className="mt-6">
@@ -377,14 +519,146 @@ export const MyDeliveries: React.FC = () => {
       </Card>
 
       {/* View Order Details Dialog */}
-      <DeliveryDetailsDialog
-        open={isViewDialogOpen}
-        order={selectedOrder}
-        onOpenChange={setIsViewDialogOpen}
-        formatDate={formatDate}
-        calculateDeliveryTime={calculateDeliveryTime}
-        formatDeliveryTime={formatDeliveryTime}
-      />
+      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-background" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-right text-blue-600">تفاصيل التوصيل #{selectedOrder?.orderNumber || selectedOrder?._id.slice(-6)}</DialogTitle>
+            <DialogDescription className="text-right text-primary">
+              معلومات كاملة عن التوصيل المكتمل
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedOrder && (
+            <div className="space-y-4 text-right">
+              {/* Delivery Timeline */}
+              <Card className="border-green-200 ">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center gap-2 text-green-500 ">
+                    <CheckCircle2 className="h-4 w-4" />
+                    تم التسليم بنجاح
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">تاريخ الإنشاء</span>
+                      <span className="font-medium">
+                        {formatDate(new Date(selectedOrder.createdAt), 'dd/MM/yyyy HH:mm')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">تاريخ التسليم</span>
+                      <span className="font-medium">
+                        {formatDate(new Date(selectedOrder.updatedAt), 'dd/MM/yyyy HH:mm')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center pt-2 border-t">
+                      <span className="text-sm font-semibold">إجمالي الوقت</span>
+                      <Badge className="bg-green-600">
+                        {formatDeliveryTime(calculateDeliveryTime(selectedOrder))}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Customer Info */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <Card className="border-blue-200">
+                  <CardHeader className="pb-3 bg-blue-50">
+                    <CardTitle className="text-sm flex items-center text-blue-800">
+                      <User className="h-4 w-4 ml-2" /> معلومات العميل
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 pt-4">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">الاسم</span>
+                      <span className="font-medium">{selectedOrder.customerName}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">الهاتف</span>
+                      <span className="font-medium">{selectedOrder.customerPhone1}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-green-200">
+                  <CardHeader className="pb-3 bg-green-50">
+                    <CardTitle className="text-sm flex items-center text-green-800">
+                      <MapPin className="h-4 w-4 ml-2" /> العنوان
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 pt-4">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">المحافظة</span>
+                      <span className="font-medium">{selectedOrder.governorate}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">المدينة</span>
+                      <span className="font-medium">{selectedOrder.city}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">الشارع</span>
+                      <span className="font-medium">{selectedOrder.street}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Order Details */}
+              <Card className="border-orange-200">
+                <CardHeader className="pb-3 bg-orange-50">
+                  <CardTitle className="text-sm flex items-center text-orange-800">
+                    <Package className="h-4 w-4 ml-2" /> تفاصيل الطلب
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">نوع الطلب</span>
+                      <span className="font-medium">{selectedOrder.orderType}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">نوع الشحن</span>
+                      <span className="font-medium">{selectedOrder.shippingType}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">التكلفة</span>
+                      <span className="font-medium text-lg">{selectedOrder.orderCost.toFixed(2)} جنيه</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">الوزن الإجمالي</span>
+                      <span className="font-medium">{selectedOrder.totalWeight} كجم</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Products */}
+              {selectedOrder.products && selectedOrder.products.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm">المنتجات ({selectedOrder.products.length})</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {selectedOrder.products.map((product) => (
+                        <div key={product._id} className="flex justify-between items-center p-3 bg-muted rounded-lg">
+                          <div>
+                            <p className="font-medium">{product.productName}</p>
+                            <p className="text-sm text-muted-foreground">الكمية: {product.quantity}</p>
+                          </div>
+                          <Badge variant="outline">{product.weight} كجم</Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

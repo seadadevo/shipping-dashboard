@@ -164,7 +164,7 @@ export const OrderStateManagementDemo: React.FC<OrderStateManagementDemoProps> =
                 </Badge>
               )}
               {permissions.canShip && (
-                <Badge variant="outline" className="text-primary">
+                <Badge variant="outline" className="text-purple-600">
                   يمكن الشحن
                 </Badge>
               )}
@@ -257,9 +257,9 @@ export const OrderStateManagementDemo: React.FC<OrderStateManagementDemoProps> =
               </div>
             </div>
             
-            <div className="p-3 bg-primary/10 rounded-lg">
-              <div className="font-medium text-foreground">المندوب:</div>
-              <div className="text-primary">
+            <div className="p-3 bg-purple-50 rounded-lg">
+              <div className="font-medium text-purple-900">المندوب:</div>
+              <div className="text-purple-700">
                 يمكنه نقل الطلبات من "قيد المعالجة" → "في الطريق" → "تم التسليم". لا يمكنه تعديل الطلبات في حالات أخرى
               </div>
             </div>
